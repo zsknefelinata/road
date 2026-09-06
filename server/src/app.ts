@@ -288,16 +288,18 @@ router.post(
 
 // ── recognition ──
 router.get("/recognition/results", (req, res) => {
-  const taskId = queryString(req, "taskId") || taskDetail.id
+  const taskId = queryString(req, "taskId")
+  if (!taskId) {
+    fail(res, "缺少 taskId")
+    return
+  }
+  const task = tasks.find((t) => t.id === taskId)
   const persisted = getPersistentDetections(taskId)
-  // 优先返回真实推理结果，否则回退到 demo detections
-  const activeDetections = persisted.length > 0
-    ? persisted
-    : detections
+  const activeDetections = persisted.length > 0 ? persisted : []
   ok(res, {
     taskId,
-    totalImages: 24,
-    completedCount: 24,
+    totalImages: task?.imageCount || 0,
+    completedCount: task?.imageCount || 0,
     detections: activeDetections,
   })
 })

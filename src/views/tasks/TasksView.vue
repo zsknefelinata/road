@@ -422,7 +422,7 @@ onMounted(loadTasks)
         <el-button
           v-if="detail"
           type="primary"
-          @click="detail.status === 'reviewing' ? router.push(`/measure/${detail.id}`) : router.push('/recognition')"
+          @click="detail.status === 'reviewing' ? router.push(`/measure/${detail.id}`) : router.push('/recognition?taskId=' + detail.id)"
         >
           {{ detail.status === 'reviewing' ? '进入量化评估' : '进入智能识别' }}
         </el-button>
