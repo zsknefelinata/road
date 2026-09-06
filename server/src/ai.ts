@@ -276,6 +276,14 @@ export async function runRecognition(
     { length: Math.min(6, imageCount) },
     (_, index) => makeDetection(index)
   )
+  // persist fallback detections too
+  const fallPersist: PersistentDetection[] = fallbackDetections.map((det, idx) => ({
+    ...det, bbox: undefined, modelId, taskId,
+    imagePath: String(idx), createdAt: new Date().toISOString(),
+  }))
+  const prev = persistentDetections.get(taskId) || []
+  persistentDetections.set(taskId, [...prev, ...fallPersist])
+
   return {
     taskId,
     totalImages: imageCount,
