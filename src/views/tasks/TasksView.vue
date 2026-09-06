@@ -140,39 +140,43 @@ const onDrop = (event: DragEvent) => {
   if (files?.length) simulateUpload(Array.from(files))
 }
 
-const simulateUpload = (files: File[]) => {
+const simulateUpload = async (files: File[]) => {
   uploadPicking.value = true
-  const list: { name: string; size: string; progress: number; status: 'waiting' | 'done' | 'error' }[] = files.map((file) => ({
+  const list: { name: string; size: string; progress: number; status: "waiting" | "done" | "error" }[] = files.map((file) => ({
     name: file.name,
-    size: file.size > 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`,
+    size: file.size > 1024 * 1024 ? String((file.size / 1024 / 1024).toFixed(1)) + " MB" : String(Math.max(1, Math.round(file.size / 1024))) + " KB",
     progress: 0,
-    status: 'waiting' as const
+    status: "waiting" as const
   }))
   uploadFiles.value = list
   uploadProgress.value = 0
-  let doneCount = 0
-  list.forEach((item) => {
-    const timer = window.setInterval(() => {
-      item.progress = Math.min(100, item.progress + 12 + Math.floor(Math.random() * 18))
-      uploadProgress.value = Math.round(list.reduce((sum, row) => sum + row.progress, 0) / list.length)
-      if (item.progress >= 100) {
-        window.clearInterval(timer)
-        item.status = 'done'
-        doneCount += 1
-        if (doneCount === list.length) {
-          uploadPicking.value = false
-          if (allTasks.value[0]) {
-            const target = allTasks.value[0]
-            target.imageCount += list.length
-            target.updatedAt = new Date().toISOString().slice(0, 16).replace('T', ' ')
-            ElMessage.success(`已上传 ${list.length} 个文件，可开始识别`)
-          }
-        }
-      }
-    }, 160)
-  })
+  const target = allTasks.value[0]
+  if (!target) {
+    uploadPicking.value = false
+    return
+  }
+  let progress = 0
+  const timer = window.setInterval(() => {
+    progress = Math.min(95, progress + 8 + Math.floor(Math.random() * 12))
+    uploadProgress.value = progress
+    list.forEach((item) => { item.progress = progress })
+  }, 200)
+  try {
+    const result = await tasksApi.uploadImages(target.id, files)
+    window.clearInterval(timer)
+    uploadProgress.value = 100
+    list.forEach((item) => { item.progress = 100; item.status = "done" })
+    target.imageCount += result.totalFiles
+    target.updatedAt = new Date().toISOString().slice(0, 16).replace("T", " ")
+    ElMessage.success("已上传 " + result.totalFiles + " 个文件，可开始识别")
+  } catch {
+    window.clearInterval(timer)
+    list.forEach((item) => { item.progress = 100; item.status = "error" })
+    ElMessage.error("上传失败，请重试")
+  } finally {
+    uploadPicking.value = false
+  }
 }
-
 const batchAction = async (action: 'start' | 'fail' | 'archive') => {
   const ids = selection.value.map((item) => item.id)
   const labels: Record<string, string> = { start: '开始识别', fail: '标记异常', archive: '归档' }
@@ -196,12 +200,17 @@ const batchAction = async (action: 'start' | 'fail' | 'archive') => {
 }
 
 const startUploadedRecognition = async () => {
-  if (!allTasks.value[0] || allTasks.value[0].imageCount === 0) return
   const task = allTasks.value[0]
-  await tasksApi.upload(task.id, task.imageCount)
-  task.status = 'recognizing'
-  task.updatedAt = new Date().toISOString().slice(0, 16).replace('T', ' ')
-  ElMessage.success('识别任务已进入队列')
+  if (!task || task.imageCount === 0) return
+  try {
+    await tasksApi.batch("start", [task.id])
+    task.status = "recognizing"
+    task.updatedAt = new Date().toISOString().slice(0, 16).replace("T", " ")
+    ElMessage.success("识别任务已启动，正在推理中...")
+  } catch {
+    task.status = "failed"
+    ElMessage.error("识别启动失败")
+  }
 }
 
 const taskRowClass = ({ row }: { row: TaskItem }) => (row.status === 'failed' ? 'failed-row' : '')
