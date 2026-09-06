@@ -1,6 +1,9 @@
-import express, { type NextFunction, type Request, type Response } from 'express'
-import cors from 'cors'
-import { runRecognition } from './ai'
+﻿import express, { type NextFunction, type Request, type Response } from "express"
+import cors from "cors"
+import multer from "multer"
+import path from "path"
+import fs from "fs"
+import { runRecognition, getPersistentDetections, clearPersistentDetections } from "./ai.js"
 import {
   auditLogs,
   dashboardCharts,
@@ -18,22 +21,23 @@ import {
   statsData,
   taskDetail,
   taskFlows,
-  tasks
-} from './data'
+  tasks,
+} from "./data.js"
 import type {
   DiseaseType,
   EmissionFactor,
+  InferenceModel,
   ProcessItem,
   ReportJob,
   TaskCreatePayload,
   TaskItem,
-  TaskStatus
-} from './types'
+  TaskStatus,
+} from "./types.js"
 
-const now = () => new Date().toISOString().slice(0, 16).replace('T', ' ')
+const now = () => new Date().toISOString().slice(0, 16).replace("T", " ")
 
 function ok(res: Response, data: unknown) {
-  res.json({ code: 0, data, message: 'success' })
+  res.json({ code: 0, data, message: "success" })
 }
 
 function fail(res: Response, message: string, code = 400) {
@@ -42,33 +46,81 @@ function fail(res: Response, message: string, code = 400) {
 
 function queryString(req: Request, key: string): string {
   const value = req.query[key]
-  return typeof value === 'string' ? value : ''
+  return typeof value === "string" ? value : ""
 }
+
+function bodyString(body: unknown, key: string): string {
+  if (body && typeof body === "object") {
+    const v = (body as Record<string, unknown>)[key]
+    return typeof v === "string" ? v : ""
+  }
+  return ""
+}
+
+// ── 上传配置 ──────────────────────────────
+
+const UPLOAD_DIR = path.resolve(process.cwd(), "uploads")
+if (!fs.existsSync(UPLOAD_DIR)) {
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true })
+}
+
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, UPLOAD_DIR)
+  },
+  filename: (_req, file, cb) => {
+    const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`
+    cb(null, unique)
+  },
+})
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 }, // 20MB
+  fileFilter: (_req, file, cb) => {
+    const allowed = [".jpg", ".jpeg", ".png", ".bmp", ".webp"]
+    const ext = path.extname(file.originalname).toLowerCase()
+    if (allowed.includes(ext)) cb(null, true)
+    else cb(new Error(`不支持的文件类型: ${ext}`))
+  },
+})
+
+// ── 全局当前激活模型 ─────────────────────
+let currentModelId: InferenceModel = (process.env.DEFAULT_MODEL_ID as InferenceModel) || "MDL-B1"
+
+// ── 路由 ──────────────────────────────────
 
 const router = express.Router()
 
-router.get('/health', (_req, res) => {
-  ok(res, { status: 'alive', time: now() })
+// 健康检查
+router.get("/health", (_req, res) => {
+  const aiMode = process.env.AI_RECOGNITION_ENABLED === "true" ? "remote" : "local-python"
+  ok(res, {
+    status: "alive",
+    time: now(),
+    aiMode,
+    currentModel: models.find((m) => m.id === currentModelId),
+  })
 })
 
-// dashboard
-router.get('/dashboard/kpi', (_req, res) => {
+// ── dashboard ──
+router.get("/dashboard/kpi", (_req, res) => {
   ok(res, kpis)
 })
 
-router.get('/dashboard/charts', (req, res) => {
+router.get("/dashboard/charts", (_req, res) => {
   ok(res, dashboardCharts)
 })
 
-router.get('/dashboard/recent-tasks', (_req, res) => {
+router.get("/dashboard/recent-tasks", (_req, res) => {
   ok(res, tasks.slice(0, 6))
 })
 
-// tasks
-router.get('/tasks', (req, res) => {
-  const status = queryString(req, 'status')
-  const roadLevel = queryString(req, 'roadLevel')
-  const county = queryString(req, 'county')
+// ── tasks ──
+router.get("/tasks", (req, res) => {
+  const status = queryString(req, "status")
+  const roadLevel = queryString(req, "roadLevel")
+  const county = queryString(req, "county")
   let list = tasks
   if (status) list = list.filter((task) => task.status === status)
   if (roadLevel) list = list.filter((task) => task.roadLevel === roadLevel)
@@ -76,46 +128,53 @@ router.get('/tasks', (req, res) => {
   ok(res, list)
 })
 
-router.post('/tasks', (req, res) => {
+router.post("/tasks", (req, res) => {
   const payload = req.body as TaskCreatePayload
   if (!payload?.name || !payload?.road) {
-    fail(res, '任务名称和路段不能为空')
+    fail(res, "任务名称和路段不能为空")
     return
   }
   const task: TaskItem = {
     id: `RD-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
     name: payload.name,
     road: payload.road,
-    roadLevel: payload.roadLevel || '',
-    county: payload.county || '',
+    roadLevel: payload.roadLevel || "",
+    county: payload.county || "",
     imageCount: 0,
     diseaseCount: 0,
-    status: 'pending',
+    status: "pending",
     createdAt: now(),
     updatedAt: now(),
-    equipment: payload.equipment || '',
-    note: payload.note || ''
+    equipment: payload.equipment || "",
+    note: payload.note || "",
   }
   tasks.unshift(task)
+
+  // 为该任务创建专属上传子目录
+  const taskUploadDir = path.join(UPLOAD_DIR, task.id)
+  if (!fs.existsSync(taskUploadDir)) {
+    fs.mkdirSync(taskUploadDir, { recursive: true })
+  }
+
   ok(res, task)
 })
 
-router.get('/tasks/detail', (req, res) => {
-  const id = queryString(req, 'id')
+router.get("/tasks/detail", (req, res) => {
+  const id = queryString(req, "id")
   const task = tasks.find((item) => item.id === id)
   if (!task) {
-    fail(res, '任务不存在')
+    fail(res, "任务不存在")
     return
   }
   ok(res, { ...task, flows: taskFlows })
 })
 
-router.post('/tasks/batch', (req, res) => {
+router.post("/tasks/batch", (req, res) => {
   const body = req.body as { action: string; ids: string[] }
   const statusMap: Record<string, TaskStatus> = {
-    start: 'recognizing',
-    fail: 'failed',
-    archive: 'completed'
+    start: "recognizing",
+    fail: "failed",
+    archive: "completed",
   }
   const ids = Array.isArray(body?.ids) ? body.ids : []
   tasks.forEach((task) => {
@@ -127,7 +186,7 @@ router.post('/tasks/batch', (req, res) => {
   ok(res, { count: ids.length })
 })
 
-router.post('/tasks/upload', (req, res) => {
+router.post("/tasks/upload", (req, res) => {
   const body = req.body as { taskId: string; count: number }
   const count = Number(body?.count || 0)
   const task = tasks.find((item) => item.id === body?.taskId)
@@ -138,45 +197,137 @@ router.post('/tasks/upload', (req, res) => {
   ok(res, { uploaded: count })
 })
 
-// recognition
-router.get('/recognition/results', (req, res) => {
-  const taskId = queryString(req, 'taskId')
+/**
+ * 图片上传接口（multipart/form-data）
+ * 前端通过 FormData 上传，字段名 files[]
+ */
+router.post(
+  "/tasks/upload-image",
+  upload.array("files", 50),
+  (req, res) => {
+    const taskId = req.body.taskId || ""
+    const files = (req.files || []) as Express.Multer.File[]
+
+    if (!taskId) {
+      // 清理已上传的临时文件
+      files.forEach((f) => {
+        try { fs.unlinkSync(f.path) } catch { /* noop */ }
+      })
+      fail(res, "缺少 taskId")
+      return
+    }
+
+    // 将文件移动到任务专属目录
+    const taskDir = path.join(UPLOAD_DIR, taskId)
+    if (!fs.existsSync(taskDir)) {
+      fs.mkdirSync(taskDir, { recursive: true })
+    }
+
+    const uploadedFiles = files.map((file, index) => {
+      const dest = path.join(taskDir, file.filename)
+      try {
+        fs.renameSync(file.path, dest)
+      } catch {
+        // 跨分区时 rename 失败，改用 copy + unlink
+        fs.copyFileSync(file.path, dest)
+        fs.unlinkSync(file.path)
+      }
+      return {
+        index,
+        path: dest,
+        size: file.size,
+      }
+    })
+
+    // 更新任务图片计数
+    const task = tasks.find((t) => t.id === taskId)
+    if (task) {
+      task.imageCount += uploadedFiles.length
+      task.updatedAt = now()
+    }
+
+    ok(res, {
+      taskId,
+      uploadedFiles,
+      totalFiles: uploadedFiles.length,
+    })
+  }
+)
+
+// ── recognition ──
+router.get("/recognition/results", (req, res) => {
+  const taskId = queryString(req, "taskId") || taskDetail.id
+  const persisted = getPersistentDetections(taskId)
+  // 优先返回真实推理结果，否则回退到 demo detections
+  const activeDetections = persisted.length > 0
+    ? persisted
+    : detections
   ok(res, {
-    taskId: taskId || taskDetail.id,
+    taskId,
     totalImages: 24,
     completedCount: 24,
-    detections
+    detections: activeDetections,
   })
 })
 
-router.post('/recognition/flag', (req, res) => {
-  const body = req.body as { id: string; flag: 'confirmed' | 'false_positive' }
+router.post("/recognition/flag", (req, res) => {
+  const body = req.body as { id: string; flag: "confirmed" | "false_positive" }
   const item = detections.find((det) => det.id === body?.id)
   if (!item) {
-    fail(res, '检测记录不存在')
+    fail(res, "检测记录不存在")
     return
   }
   item.status = body.flag
   ok(res, item)
 })
 
-router.post('/recognition/rerun', async (req, res, next) => {
+router.post("/recognition/rerun", async (req, res, next) => {
   try {
-    const body = req.body as { taskId: string; imageIndex: number }
-    await runRecognition(body?.taskId || taskDetail.id, Number(body?.imageIndex || 1))
-    ok(res, { imageIndex: body?.imageIndex ?? 0, status: 'completed' })
+    const body = req.body as {
+      taskId: string
+      imageIndex: number
+      modelId?: InferenceModel
+    }
+    const modelId = body?.modelId || currentModelId
+    const taskId = body?.taskId || taskDetail.id
+    const taskDir = path.join(UPLOAD_DIR, taskId)
+
+    // 如果本机有上传图片，走真实推理；否则计数走 mock
+    const hasImages = fs.existsSync(taskDir) && fs.readdirSync(taskDir).length > 0
+    const imageCount = hasImages
+      ? fs.readdirSync(taskDir).filter((f) =>
+          [".jpg", ".jpeg", ".png", ".bmp", ".webp"].includes(path.extname(f).toLowerCase())
+        ).length
+      : Number(body?.imageIndex ?? 1)
+
+    const result = await runRecognition(
+      taskId,
+      imageCount,
+      modelId,
+      hasImages ? taskDir : undefined
+    )
+
+    // 更新任务状态与计数
+    const task = tasks.find((t) => t.id === taskId)
+    if (task) {
+      task.diseaseCount = result.detections.length
+      task.status = "reviewing"
+      task.updatedAt = now()
+    }
+
+    ok(res, { ...result, modelId })
   } catch (error) {
     next(error)
   }
 })
 
-// measure
-router.get('/measure/data', (req, res) => {
-  const taskId = queryString(req, 'taskId')
+// ── measure ──
+router.get("/measure/data", (req, res) => {
+  const taskId = queryString(req, "taskId")
   ok(res, { ...measureData, taskId: taskId || measureData.taskId })
 })
 
-router.post('/measure/save', (req, res) => {
+router.post("/measure/save", (req, res) => {
   const body = req.body as { taskId: string; items: typeof dimensions }
   const items = Array.isArray(body?.items) ? body.items : []
   items.forEach((next) => {
@@ -186,60 +337,61 @@ router.post('/measure/save', (req, res) => {
   ok(res, { saved: items.length, updatedAt: now() })
 })
 
-// decision
-router.get('/decision/data', (req, res) => {
-  const taskId = queryString(req, 'taskId')
+// ── decision ──
+router.get("/decision/data", (req, res) => {
+  const taskId = queryString(req, "taskId")
   ok(res, { ...decisionData, taskId: taskId || decisionData.taskId })
 })
 
-router.post('/decision/save', (req, res) => {
+router.post("/decision/save", (req, res) => {
   const body = req.body as { taskId: string; schemes: unknown[] }
-  ok(res, { saved: Array.isArray(body?.schemes) ? body.schemes.length : 0, message: '方案已保存' })
+  ok(res, { saved: Array.isArray(body?.schemes) ? body.schemes.length : 0, message: "方案已保存" })
 })
 
-// stats
-router.get('/stats/data', (_req, res) => {
+// ── stats ──
+router.get("/stats/data", (_req, res) => {
   ok(res, statsData)
 })
 
-// reports
-router.get('/reports/templates', (_req, res) => {
+// ── reports ──
+router.get("/reports/templates", (_req, res) => {
   ok(res, reportTemplates)
 })
 
-router.get('/reports/queue', (_req, res) => {
+router.get("/reports/queue", (_req, res) => {
   ok(res, reportQueue)
 })
 
-router.get('/reports/history', (_req, res) => {
+router.get("/reports/history", (_req, res) => {
   ok(res, reportHistory)
 })
 
-router.post('/reports/generate', (req, res) => {
+router.post("/reports/generate", (req, res) => {
   const body = req.body as { templateId: string; templateType: string; taskId?: string }
-  const template = reportTemplates.find((item) => item.id === body?.templateId) || reportTemplates[0]
+  const template =
+    reportTemplates.find((item) => item.id === body?.templateId) || reportTemplates[0]
   const job: ReportJob = {
     id: `JOB-${Date.now()}`,
-    taskId: body?.taskId || 'RD-20260902-003',
-    templateType: (body?.templateType || template.type) as ReportJob['templateType'],
+    taskId: body?.taskId || "RD-20260902-003",
+    templateType: (body?.templateType || template.type) as ReportJob["templateType"],
     templateName: template.name,
-    status: 'generating',
+    status: "generating",
     progress: 0,
-    startedAt: now()
+    startedAt: now(),
   }
   reportQueue.unshift(job)
   ok(res, job)
 })
 
-// settings
-router.get('/settings/processes', (_req, res) => {
+// ── settings ──
+router.get("/settings/processes", (_req, res) => {
   ok(res, processes)
 })
 
-router.post('/settings/processes/save', (req, res) => {
+router.post("/settings/processes/save", (req, res) => {
   const item = req.body as ProcessItem
   if (!item?.id || !item?.name) {
-    fail(res, '工艺名称不能为空')
+    fail(res, "工艺名称不能为空")
     return
   }
   const idx = processes.findIndex((row) => row.id === item.id)
@@ -249,14 +401,14 @@ router.post('/settings/processes/save', (req, res) => {
   ok(res, item)
 })
 
-router.get('/settings/emissions', (_req, res) => {
+router.get("/settings/emissions", (_req, res) => {
   ok(res, emissions)
 })
 
-router.post('/settings/emissions/save', (req, res) => {
+router.post("/settings/emissions/save", (req, res) => {
   const item = req.body as EmissionFactor
   if (!item?.id || !item?.name) {
-    fail(res, '排放因子名称不能为空')
+    fail(res, "排放因子名称不能为空")
     return
   }
   const idx = emissions.findIndex((row) => row.id === item.id)
@@ -266,24 +418,64 @@ router.post('/settings/emissions/save', (req, res) => {
   ok(res, item)
 })
 
-router.get('/settings/models', (_req, res) => {
-  ok(res, models)
+// 获取模型版本列表（含当前激活标记）
+router.get("/settings/models", (_req, res) => {
+  ok(res,
+    models.map((m) => ({
+      ...m,
+      active: m.id === currentModelId,
+    }))
+  )
 })
 
-router.get('/settings/audit-logs', (_req, res) => {
+// 切换当前激活模型
+router.post("/settings/models/activate", (req, res) => {
+  const body = req.body as { modelId: InferenceModel }
+  const modelId = body?.modelId
+  const validIds: InferenceModel[] = ["MDL-B0", "MDL-B1", "MDL-B2", "MDL-B2v2", "MDL-B3"]
+  if (!modelId || !validIds.includes(modelId)) {
+    fail(res, "无效的模型ID")
+    return
+  }
+  currentModelId = modelId
+  ok(res, { activeModel: currentModelId })
+})
+
+router.get("/settings/audit-logs", (_req, res) => {
   ok(res, auditLogs)
 })
+
+// ── 错误处理中间件 ──
 
 export function createApp() {
   const app = express()
   app.use(cors())
   app.use(express.json())
-  app.use('/api', router)
-  app.use((_req, res) => {
-    fail(res, 'Not Found', 404)
+  app.use("/api", router)
+
+  // multer 错误处理
+  app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (error instanceof multer.MulterError) {
+      if (error.code === "LIMIT_FILE_SIZE") {
+        fail(res, "单个文件大小不能超过20MB", 413)
+        return
+      }
+      fail(res, `上传错误: ${error.message}`, 400)
+      return
+    }
+    if (error instanceof Error && error.message.includes("不支持的文件类型")) {
+      fail(res, error.message, 415)
+      return
+    }
+    next(error)
   })
+
+  app.use((_req, res) => {
+    fail(res, "Not Found", 404)
+  })
+
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    const message = error instanceof Error ? error.message : 'Internal Server Error'
+    const message = error instanceof Error ? error.message : "Internal Server Error"
     fail(res, message, 500)
   })
   return app

@@ -283,3 +283,25 @@ export interface UserInfo {
   role: UserRole
   org: string
 }
+
+// ── 推理相关类型 ──
+
+export type InferenceModel = 'MDL-B0' | 'MDL-B1' | 'MDL-B2' | 'MDL-B2v2' | 'MDL-B3'
+
+export interface PersistentDetection extends DetectionItem {
+  modelId: string
+  taskId: string
+  imagePath: string
+  createdAt: string
+  bbox?: [number, number, number, number]
+}
+
+export interface UploadResult {
+  taskId: string
+  uploadedFiles: { index: number; path: string; size: number }[]
+  totalFiles: number
+}
+
+export interface ModelWithActive extends ModelVersion {
+  active: boolean
+}

@@ -1,15 +1,17 @@
 ﻿import { get, post } from './http'
 import type {
+  AuditLog,
   DashboardCharts,
   DecisionData,
+  DetectionItem,
   DimensionItem,
+  EmissionFactor,
+  InferenceModel,
   KpiCard,
   MeasureData,
-  ProcessItem,
-  EmissionFactor,
   ModelVersion,
-  AuditLog,
-  DetectionItem,
+  ModelWithActive,
+  ProcessItem,
   RecognitionResult,
   ReportHistory,
   ReportJob,
@@ -19,7 +21,8 @@ import type {
   StatsFilters,
   TaskCreatePayload,
   TaskDetail,
-  TaskItem
+  TaskItem,
+  UploadResult
 } from '@/types'
 
 export const dashboardApi = {
@@ -33,15 +36,23 @@ export const tasksApi = {
   create: (payload: TaskCreatePayload) => post<TaskItem>('/tasks', payload),
   detail: (id: string) => get<TaskDetail>('/tasks/detail', { id }),
   batch: (action: string, ids: string[]) => post<{ count: number }>('/tasks/batch', { action, ids }),
-  upload: (taskId: string, count: number) => post<{ uploaded: number }>('/tasks/upload', { taskId, count })
+  upload: (taskId: string, count: number) => post<{ uploaded: number }>('/tasks/upload', { taskId, count }),
+  /** 图片上传（multipart/form-data） */
+  uploadImages: (taskId: string, files: File[]) => {
+    const form = new FormData()
+    form.append('taskId', taskId)
+    files.forEach((f) => form.append('files', f))
+    return post<UploadResult>('/tasks/upload-image', form)
+  }
 }
 
 export const recognitionApi = {
   results: (taskId: string) => get<RecognitionResult>('/recognition/results', { taskId }),
   flag: (id: string, flag: 'confirmed' | 'false_positive') =>
     post<DetectionItem>('/recognition/flag', { id, flag }),
-  rerun: (taskId: string, imageIndex: number) =>
-    post<{ imageIndex: number; status: string }>('/recognition/rerun', { taskId, imageIndex })
+  /** 重新识别，支持指定模型 */
+  rerun: (taskId: string, imageIndex: number, modelId?: InferenceModel) =>
+    post<{ imageIndex: number; status: string; modelId?: InferenceModel }>('/recognition/rerun', { taskId, imageIndex, modelId })
 }
 
 export const measureApi = {
@@ -73,6 +84,9 @@ export const settingsApi = {
   saveProcess: (item: ProcessItem) => post<ProcessItem>('/settings/processes/save', item),
   emissions: () => get<EmissionFactor[]>('/settings/emissions'),
   saveEmission: (item: EmissionFactor) => post<EmissionFactor>('/settings/emissions/save', item),
-  models: () => get<ModelVersion[]>('/settings/models'),
+  models: () => get<ModelWithActive[]>('/settings/models'),
+  /** 切换当前激活模型 */
+  activateModel: (modelId: InferenceModel) =>
+    post<{ activeModel: InferenceModel }>('/settings/models/activate', { modelId }),
   auditLogs: () => get<AuditLog[]>('/settings/audit-logs')
 }

@@ -276,3 +276,42 @@ export interface AuditLog {
   operator: string
   detail: string
 }
+
+export type InferenceModel = 'MDL-B0' | 'MDL-B1' | 'MDL-B2' | 'MDL-B2v2' | 'MDL-B3'
+
+export interface InferenceRequest {
+  imagePath: string
+  modelId?: InferenceModel
+  confThreshold?: number
+  iouThreshold?: number
+}
+
+export interface YoloDetection {
+  classId: number
+  className: string
+  confidence: number
+  bbox: [number, number, number, number]
+  polygon: [number, number][]
+}
+
+export interface PersistentDetection {
+  id: string
+  taskId: string
+  imageIndex: number
+  type: DiseaseType
+  label: string
+  confidence: number
+  pixelArea: number
+  status: FlagStatus
+  polygon: PolygonPoint[]
+  modelId: string
+  imagePath: string
+  createdAt: string
+  bbox?: [number, number, number, number]
+}
+
+export interface UploadResult {
+  taskId: string
+  uploadedFiles: { index: number; path: string; size: number }[]
+  totalFiles: number
+}
