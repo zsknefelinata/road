@@ -169,7 +169,7 @@ router.get("/tasks/detail", (req, res) => {
   ok(res, { ...task, flows: taskFlows })
 })
 
-router.post("/tasks/batch", (req, res) => {
+router.post("/tasks/batch", async (req, res, next) => {
   const body = req.body as { action: string; ids: string[] }
   const statusMap: Record<string, TaskStatus> = {
     start: "recognizing",
@@ -177,12 +177,44 @@ router.post("/tasks/batch", (req, res) => {
     archive: "completed",
   }
   const ids = Array.isArray(body?.ids) ? body.ids : []
+
   tasks.forEach((task) => {
     if (ids.includes(task.id)) {
       task.status = statusMap[body.action] || task.status
       task.updatedAt = now()
     }
   })
+
+  // start: async trigger real inference
+  if (body.action === "start") {
+    for (const id of ids) {
+      const task = tasks.find((t) => t.id === id)
+      if (!task) continue
+      const taskDir = path.join(UPLOAD_DIR, id)
+      const hasImages = fs.existsSync(taskDir) && fs.readdirSync(taskDir).length > 0
+      const imageCount = hasImages
+        ? fs.readdirSync(taskDir).filter((f) =>
+            [".jpg", ".jpeg", ".png", ".bmp", ".webp"].includes(path.extname(f).toLowerCase())
+          ).length
+        : task.imageCount || 1
+
+      // async inference (non-blocking)
+      runRecognition(id, imageCount, currentModelId, hasImages ? taskDir : undefined)
+        .then((result) => {
+          task.diseaseCount = result.detections.length
+          task.status = "reviewing"
+          task.updatedAt = now()
+          console.log("[Recognition] Task " + id + " done: " + result.detections.length + " detections")
+        })
+        .catch((err) => {
+          const msg = err instanceof Error ? err.message : String(err)
+          console.error("[Recognition] Task " + id + " failed: " + msg)
+          task.status = "failed"
+          task.updatedAt = now()
+        })
+    }
+  }
+
   ok(res, { count: ids.length })
 })
 
