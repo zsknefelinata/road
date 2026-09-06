@@ -76,6 +76,13 @@ export default [
     response: ({ body }: any) => ok({ uploaded: body.count || 0 })
   },
   {
+    url: '/api/tasks/upload-image',
+    method: 'post',
+    response: ({ body }: any) => {
+      return ok({ taskId: body?.taskId || '', uploadedFiles: [], totalFiles: 1 })
+    }
+  },
+  {
     url: '/api/recognition/results',
     method: 'get',
     response: ({ query }: any) =>

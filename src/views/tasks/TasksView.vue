@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -152,6 +152,7 @@ const simulateUpload = async (files: File[]) => {
   uploadProgress.value = 0
   const target = allTasks.value[0]
   if (!target) {
+    ElMessage.warning("请先创建一个巡检任务，再上传影像")
     uploadPicking.value = false
     return
   }
