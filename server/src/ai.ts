@@ -301,3 +301,11 @@ export function getPersistentDetections(taskId: string): PersistentDetection[] {
 export function clearPersistentDetections(taskId: string): void {
   persistentDetections.delete(taskId)
 }
+
+export function restorePersistentDetections(taskId: string, dets: PersistentDetection[]): void {
+  persistentDetections.set(taskId, dets)
+}
+
+export function getAllPersistentDetections(): Map<string, PersistentDetection[]> {
+  return persistentDetections
+}
