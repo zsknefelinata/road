@@ -32,7 +32,11 @@ const editedRows = ref<string[]>([])
 const auditCount = ref(0)
 
 const taskId = computed(() => String(route.params.taskId || 'RD-20260902-003'))
-const imageUrl = computed(() => ROAD_SAMPLE_IMAGES[Number(taskId.value.slice(-1)) % ROAD_SAMPLE_IMAGES.length] || ROAD_SAMPLE_IMAGES[0])
+const imageUrl = computed(() => {
+  const urls = data.value?.imageUrls
+  if (urls && urls.length > 0) return urls[0]
+  return ROAD_SAMPLE_IMAGES[0]
+})
 
 const rulerEndpoints = ref<[PolygonPoint, PolygonPoint]>([
   { x: 0.26, y: 0.72 },

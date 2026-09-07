@@ -67,6 +67,7 @@ export interface TaskFlow {
 
 export interface TaskDetail extends TaskItem {
   flows: TaskFlow[]
+  imageUrls?: string[]
 }
 
 export interface TaskCreatePayload {
@@ -127,6 +128,7 @@ export interface MeasureData {
   calibration: Calibration
   dimensions: DimensionItem[]
   auditCount: number
+  imageUrls?: string[]
 }
 
 export interface CarbonBreakdown {

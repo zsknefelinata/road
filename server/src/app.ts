@@ -393,6 +393,14 @@ router.post("/recognition/rerun", async (req, res, next) => {
 router.get("/measure/data", (req, res) => {
   const taskId = queryString(req, "taskId")
   const persisted = getPersistentDetections(taskId)
+  const taskDir = path.join(UPLOAD_DIR, taskId)
+  let imageUrls: string[] = []
+  if (fs.existsSync(taskDir)) {
+    imageUrls = fs.readdirSync(taskDir)
+      .filter((f) => [".jpg", ".jpeg", ".png", ".bmp", ".webp"].includes(path.extname(f).toLowerCase()))
+      .sort()
+      .map((f) => `/uploads/${taskId}/${f}`)
+  }
   const dims = persisted.map((det, idx) => {
     const areaM2 = Math.max(0.01, Math.round((det.pixelArea / 10000) * 100) / 100)
     const length = Math.round(Math.sqrt(areaM2) * 100) / 100
@@ -413,6 +421,7 @@ router.get("/measure/data", (req, res) => {
     calibration: { mode: "ruler" as MeasureMode, rulerLength: 1, scalePxPerMeter: 18.6, calibrated: true },
     dimensions: dims,
     auditCount: 0,
+    imageUrls,
   })
 })
 

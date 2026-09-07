@@ -126,6 +126,7 @@ export interface MeasureData {
   calibration: Calibration
   dimensions: DimensionItem[]
   auditCount: number
+  imageUrls?: string[]
 }
 
 export interface CarbonBreakdown {
