@@ -67,14 +67,14 @@ export const dashboardCharts: DashboardCharts = {
 }
 
 export const tasks: TaskItem[] = [
-  { id: 'RD-20260902-003', name: 'S301 城区段专项巡检', road: 'S301 K12+000-K12+800', roadLevel: '省道', county: '城关街道', imageCount: 24, diseaseCount: 14, status: 'reviewing', createdAt: '2026-09-02 09:20', updatedAt: '2026-09-02 10:58', equipment: '行车记录仪', note: '雨后补拍' },
-  { id: 'RD-20260902-002', name: 'X023 石桥段日常巡检', road: 'X023 K5+200-K6+000', roadLevel: '县道', county: '石桥镇', imageCount: 18, diseaseCount: 9, status: 'deciding', createdAt: '2026-09-02 08:45', updatedAt: '2026-09-02 11:02', equipment: '手机', note: '' },
-  { id: 'RD-20260902-001', name: 'Y118 杨河乡重点路段', road: 'Y118 K8+300-K9+100', roadLevel: '乡道', county: '杨河乡', imageCount: 15, diseaseCount: 11, status: 'recognizing', createdAt: '2026-09-02 07:30', updatedAt: '2026-09-02 11:10', equipment: '行车记录仪' },
-  { id: 'RD-20260901-005', name: 'G205 北坡镇夜间巡检', road: 'G205 K352+600-K353+200', roadLevel: '国道', county: '北坡镇', imageCount: 30, diseaseCount: 12, status: 'completed', createdAt: '2026-09-01 21:10', updatedAt: '2026-09-02 08:30', equipment: '手机' },
-  { id: 'RD-20260901-004', name: 'S219 红岩镇裂缝核查', road: 'S219 K77+100-K78+000', roadLevel: '省道', county: '红岩镇', imageCount: 22, diseaseCount: 8, status: 'completed', createdAt: '2026-09-01 16:40', updatedAt: '2026-09-01 20:15', equipment: '行车记录仪' },
-  { id: 'RD-20260901-003', name: 'X045 柳湾镇雨后巡检', road: 'X045 K2+900-K3+500', roadLevel: '县道', county: '柳湾镇', imageCount: 20, diseaseCount: 7, status: 'failed', createdAt: '2026-09-01 14:20', updatedAt: '2026-09-01 15:05', equipment: '手机', note: '3 张图片格式异常' },
-  { id: 'RD-20260901-002', name: 'Y209 新店乡日常巡检', road: 'Y209 K15+600-K16+200', roadLevel: '乡道', county: '新店乡', imageCount: 16, diseaseCount: 5, status: 'completed', createdAt: '2026-09-01 10:05', updatedAt: '2026-09-01 12:00', equipment: '行车记录仪' },
-  { id: 'RD-20260901-001', name: 'G319 白水街道病害复核', road: 'G319 K108+200-K108+800', roadLevel: '国道', county: '白水街道', imageCount: 12, diseaseCount: 6, status: 'completed', createdAt: '2026-09-01 08:50', updatedAt: '2026-09-01 11:32', equipment: '手机' }
+  { id: 'RD-20260902-003', name: 'S301 城区段专项巡检', road: 'S301 K12+000-K12+800', roadLevel: '省道', county: '城关街道', imageCount: 0, diseaseCount: 0, status: 'pending', createdAt: '2026-09-02 09:20', updatedAt: '2026-09-02 10:58', equipment: '行车记录仪', note: '雨后补拍' },
+  { id: 'RD-20260902-002', name: 'X023 石桥段日常巡检', road: 'X023 K5+200-K6+000', roadLevel: '县道', county: '石桥镇', imageCount: 0, diseaseCount: 0, status: 'pending', createdAt: '2026-09-02 08:45', updatedAt: '2026-09-02 11:02', equipment: '手机', note: '' },
+  { id: 'RD-20260902-001', name: 'Y118 杨河乡重点路段', road: 'Y118 K8+300-K9+100', roadLevel: '乡道', county: '杨河乡', imageCount: 0, diseaseCount: 0, status: 'pending', createdAt: '2026-09-02 07:30', updatedAt: '2026-09-02 11:10', equipment: '行车记录仪' },
+  { id: 'RD-20260901-005', name: 'G205 北坡镇夜间巡检', road: 'G205 K352+600-K353+200', roadLevel: '国道', county: '北坡镇', imageCount: 0, diseaseCount: 0, status: 'pending', createdAt: '2026-09-01 21:10', updatedAt: '2026-09-02 08:30', equipment: '手机' },
+  { id: 'RD-20260901-004', name: 'S219 红岩镇裂缝核查', road: 'S219 K77+100-K78+000', roadLevel: '省道', county: '红岩镇', imageCount: 0, diseaseCount: 0, status: 'pending', createdAt: '2026-09-01 16:40', updatedAt: '2026-09-01 20:15', equipment: '行车记录仪' },
+  { id: 'RD-20260901-003', name: 'X045 柳湾镇雨后巡检', road: 'X045 K2+900-K3+500', roadLevel: '县道', county: '柳湾镇', imageCount: 0, diseaseCount: 0, status: 'pending', createdAt: '2026-09-01 14:20', updatedAt: '2026-09-01 15:05', equipment: '手机', note: '3 张图片格式异常' },
+  { id: 'RD-20260901-002', name: 'Y209 新店乡日常巡检', road: 'Y209 K15+600-K16+200', roadLevel: '乡道', county: '新店乡', imageCount: 0, diseaseCount: 0, status: 'pending', createdAt: '2026-09-01 10:05', updatedAt: '2026-09-01 12:00', equipment: '行车记录仪' },
+  { id: 'RD-20260901-001', name: 'G319 白水街道病害复核', road: 'G319 K108+200-K108+800', roadLevel: '国道', county: '白水街道', imageCount: 0, diseaseCount: 0, status: 'pending', createdAt: '2026-09-01 08:50', updatedAt: '2026-09-01 11:32', equipment: '手机' }
 ]
 
 export const taskFlows: TaskFlow[] = [
