@@ -296,12 +296,22 @@ router.get("/recognition/results", (req, res) => {
   const task = tasks.find((t) => t.id === taskId)
   const persisted = getPersistentDetections(taskId)
   const activeDetections = persisted.length > 0 ? persisted : []
+  // build image URLs from uploaded files
+  const taskDir = path.join(UPLOAD_DIR, taskId)
+  let imageUrls: string[] = []
+  if (fs.existsSync(taskDir)) {
+    imageUrls = fs.readdirSync(taskDir)
+      .filter((f) => [".jpg", ".jpeg", ".png", ".bmp", ".webp"].includes(path.extname(f).toLowerCase()))
+      .sort()
+      .map((f) => `/uploads/${taskId}/${f}`)
+  }
   ok(res, {
     taskId,
     totalImages: task?.imageCount || 0,
     completedCount: task?.imageCount || 0,
     detections: activeDetections,
-  })
+    imageUrls,
+})
 })
 
 router.post("/recognition/flag", (req, res) => {
@@ -486,6 +496,7 @@ export function createApp() {
   app.use(cors())
   app.use(express.json())
   app.use("/api", router)
+  app.use("/uploads", express.static(UPLOAD_DIR))
 
   // multer 错误处理
   app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {

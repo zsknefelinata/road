@@ -99,6 +99,7 @@ export interface RecognitionResult {
   totalImages: number
   completedCount: number
   detections: DetectionItem[]
+  imageUrls?: string[]
 }
 
 export interface DimensionItem {

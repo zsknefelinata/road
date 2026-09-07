@@ -36,7 +36,13 @@ const rerunning = ref(false)
 
 const flagLabels: Record<DetectionItem['status'], string> = { pending: '待复核', confirmed: '已确认', false_positive: '误检' }
 
-const currentImage = computed(() => ROAD_SAMPLE_IMAGES[imageIndex.value % ROAD_SAMPLE_IMAGES.length])
+const currentImage = computed(() => {
+  const urls = results.value?.imageUrls
+  if (urls && urls.length > 0) {
+    return urls[imageIndex.value % urls.length]
+  }
+  return ROAD_SAMPLE_IMAGES[imageIndex.value % ROAD_SAMPLE_IMAGES.length]
+})
 const currentTask = computed(() => tasks.value.find((item) => item.id === currentTaskId.value))
 const displayMode = computed<'original' | 'enhanced' | 'overlay'>(() => (enhance.value ? 'enhanced' : 'overlay'))
 const displayOriginal = computed(() => viewMode.value === 'original' && !enhance.value)
