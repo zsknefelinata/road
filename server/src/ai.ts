@@ -44,9 +44,9 @@ function getModelWeightsDir(): string {
 const MODEL_WEIGHT_PATHS: Record<InferenceModel, string> = {
   "MDL-B0": path.join(getModelWeightsDir(), "B0_基线", "模型权重", "best.pt"),
   "MDL-B1": path.join(getModelWeightsDir(), "B1_光照增强", "模型权重", "best.pt"),
-  "MDL-B2": path.join(getModelWeightsDir(), "B2_注意力机制", "模型权重", "best.pt"),
-  "MDL-B2v2": path.join(getModelWeightsDir(), "B2v2_注意力权重重映射", "模型权重", "best.pt"),
-  "MDL-B3": path.join(getModelWeightsDir(), "B3_轻量化_迁移至n", "模型权重", "best.pt"),
+  "MDL-B2": path.join(getModelWeightsDir(), "B2_注意力改进", "模型权重", "best.pt"),
+  "MDL-B2v2": path.join(getModelWeightsDir(), "B2v2_权重迁移修复", "模型权重", "best.pt"),
+  "MDL-B3": path.join(getModelWeightsDir(), "B3_轻量化", "模型权重", "best.pt"),
 }
 
 /** 持久化的检测记录（按 taskId 分组，内存缓存） */
