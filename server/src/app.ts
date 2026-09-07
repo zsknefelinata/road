@@ -32,6 +32,10 @@ import type {
   TaskCreatePayload,
   TaskItem,
   TaskStatus,
+  TaskFlow,
+  Grade,
+  MeasureMode,
+  SchemeItem,
 } from "./types.js"
 
 const now = () => new Date().toISOString().slice(0, 16).replace("T", " ")
@@ -166,7 +170,27 @@ router.get("/tasks/detail", (req, res) => {
     fail(res, "任务不存在")
     return
   }
-  ok(res, { ...task, flows: taskFlows })
+  const flows: TaskFlow[] = []
+  flows.push({ time: task.createdAt, event: "创建任务", operator: "当前用户", description: "新建巡检任务 " + task.name })
+  if (task.imageCount > 0) {
+    flows.push({ time: task.updatedAt, event: "批量上传", operator: "当前用户", description: "上传 " + task.imageCount + " 张影像" })
+  }
+  if (["recognizing", "reviewing", "deciding", "completed"].includes(task.status)) {
+    flows.push({ time: task.updatedAt, event: "启动识别", operator: "系统", description: "进入 AI 识别流水线" })
+    flows.push({ time: task.updatedAt, event: "识别完成", operator: "系统", description: "识别 " + task.diseaseCount + " 处病害" })
+  }
+  if (["reviewing", "deciding", "completed"].includes(task.status)) {
+    flows.push({ time: task.updatedAt, event: "进入复核", operator: "当前用户", description: "开始人工复核掩码与类别" })
+  }
+  const taskDir = path.join(UPLOAD_DIR, id)
+  let imageUrls: string[] = []
+  if (fs.existsSync(taskDir)) {
+    imageUrls = fs.readdirSync(taskDir)
+      .filter((f) => [".jpg", ".jpeg", ".png", ".bmp", ".webp"].includes(path.extname(f).toLowerCase()))
+      .sort()
+      .map((f) => `/uploads/${id}/${f}`)
+  }
+  ok(res, { ...task, flows, imageUrls })
 })
 
 router.post("/tasks/batch", async (req, res, next) => {
@@ -368,7 +392,28 @@ router.post("/recognition/rerun", async (req, res, next) => {
 // ── measure ──
 router.get("/measure/data", (req, res) => {
   const taskId = queryString(req, "taskId")
-  ok(res, { ...measureData, taskId: taskId || measureData.taskId })
+  const persisted = getPersistentDetections(taskId)
+  const dims = persisted.map((det, idx) => {
+    const areaM2 = Math.max(0.01, Math.round((det.pixelArea / 10000) * 100) / 100)
+    const length = Math.round(Math.sqrt(areaM2) * 100) / 100
+    const width = Math.round((areaM2 / (length || 1)) * 100) / 100
+    return {
+      id: "DIM-" + String(idx + 1).padStart(3, "0"),
+      type: det.type,
+      label: det.label,
+      length,
+      width,
+      area: areaM2,
+      density: Math.round(det.confidence * 1000) / 10,
+      grade: (det.confidence > 0.7 ? "轻" : det.confidence > 0.4 ? "中" : "重") as Grade,
+    }
+  })
+  ok(res, {
+    taskId: taskId || "",
+    calibration: { mode: "ruler" as MeasureMode, rulerLength: 1, scalePxPerMeter: 18.6, calibrated: true },
+    dimensions: dims,
+    auditCount: 0,
+  })
 })
 
 router.post("/measure/save", (req, res) => {
@@ -384,7 +429,45 @@ router.post("/measure/save", (req, res) => {
 // ── decision ──
 router.get("/decision/data", (req, res) => {
   const taskId = queryString(req, "taskId")
-  ok(res, { ...decisionData, taskId: taskId || decisionData.taskId })
+  const persisted = getPersistentDetections(taskId)
+  const totalArea = persisted.reduce((sum, det) => sum + det.pixelArea, 0)
+  const areaM2 = Math.max(0.1, Math.round((totalArea / 10000) * 100) / 100)
+  const potholeCount = persisted.filter((d) => d.type === "pothole").length
+  const alligatorCount = persisted.filter((d) => d.type === "alligator").length
+  const crackCount = persisted.filter((d) => d.type === "transverse" || d.type === "longitudinal").length
+  const schemes: SchemeItem[] = []
+  if (potholeCount > 0 || alligatorCount > 0) {
+    schemes.push({
+      id: "S1", name: "传统热补", type: "repair" as const, cost: Math.round(areaM2 * 86),
+      serviceYears: 3, recommended: false,
+      carbon: { material: Math.round(areaM2 * 3.2), transport: Math.round(areaM2 * 0.7), machinery: Math.round(areaM2 * 2.1), other: Math.round(areaM2 * 0.3) },
+      totalCo2e: Math.round(areaM2 * 6.3),
+      note: "工艺成熟，但开凿作业能耗高，复修周期短。",
+    })
+  }
+  if (crackCount > 0) {
+    schemes.push({
+      id: "S2", name: "预防性灌缝", type: "maintenance" as const, cost: Math.round(areaM2 * 32),
+      serviceYears: 5, recommended: true,
+      carbon: { material: Math.round(areaM2 * 1.2), transport: Math.round(areaM2 * 0.3), machinery: Math.round(areaM2 * 0.8), other: Math.round(areaM2 * 0.1) },
+      totalCo2e: Math.round(areaM2 * 2.4),
+      note: "材料用量低，服务期长，周期累计碳排最低。",
+    })
+  }
+  if (schemes.length === 0) {
+    schemes.push({
+      id: "S1", name: "常规巡检养护", type: "maintenance" as const, cost: Math.round(areaM2 * 26),
+      serviceYears: 3, recommended: true,
+      carbon: { material: Math.round(areaM2 * 1.0), transport: Math.round(areaM2 * 0.2), machinery: Math.round(areaM2 * 0.5), other: Math.round(areaM2 * 0.1) },
+      totalCo2e: Math.round(areaM2 * 1.8),
+      note: "暂无显著病害，建议定期巡检观察。",
+    })
+  }
+  ok(res, {
+    taskId: taskId || "",
+    params: { area: areaM2, serviceYears: 5, transportDistance: 18, materialUsage: Math.round(areaM2 * 0.1 * 10) / 10, machineryHours: Math.round(areaM2 * 0.05 * 10) / 10, fuelConsumption: Math.round(areaM2 * 0.8) },
+    schemes,
+  })
 })
 
 router.post("/decision/save", (req, res) => {

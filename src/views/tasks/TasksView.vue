@@ -397,11 +397,11 @@ onMounted(loadTasks)
           <div v-if="detail.note" class="note-box">{{ detail.note }}</div>
           <div class="detail-section-title">影像缩略图 <span>{{ detail.imageCount }} 张</span></div>
           <div class="thumb-grid">
-            <div v-for="(image, index) in ROAD_SAMPLE_IMAGES" :key="image" class="thumb-item">
+            <div v-for="(image, index) in (detail as any).imageUrls || ROAD_SAMPLE_IMAGES" :key="image" class="thumb-item">
               <img :src="image" :alt="`影像 ${index + 1}`" />
               <span>IMG_{{ String(index + 1).padStart(3, '0') }}.jpg</span>
             </div>
-            <div v-if="detail.imageCount > ROAD_SAMPLE_IMAGES.length" class="thumb-more">+{{ detail.imageCount - ROAD_SAMPLE_IMAGES.length }}</div>
+            <div v-if="detail.imageCount > ((detail as any).imageUrls || ROAD_SAMPLE_IMAGES).length" class="thumb-more">+{{ detail.imageCount - ROAD_SAMPLE_IMAGES.length }}</div>
           </div>
           <div class="detail-section-title">状态流转记录</div>
           <el-timeline class="flow-timeline">
