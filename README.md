@@ -1,4 +1,4 @@
-# 基于 AI 的路面病害智能检测与低碳养护系统（前端 Web 业务系统）
+# 基于 AI 的路面病害智能检测与低碳养护系统
 
 面向县乡道路养护管理人员的业务系统，覆盖「上传 → 识别 → 量化 → 决策 → 报告」闭环：
 
@@ -35,3 +35,10 @@ npm run dev
 npm run type-check
 npm run build
 ```
+前段命令
+cd "C:\Users\Nefelibata\Documents\ChatGPT\交通创新大赛"
+npm run dev
+
+后端命令
+cd "C:\Users\Nefelibata\Documents\ChatGPT\交通创新大赛\server"
+npm run dev
