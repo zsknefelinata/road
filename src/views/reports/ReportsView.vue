@@ -16,7 +16,7 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { reportsApi, tasksApi } from '@/api'
 import type { ReportHistory, ReportJob, ReportTemplate, ReportTemplateType, TaskItem } from '@/types'
-import { downloadMockFile } from '@/utils/format'
+import { downloadMockFile, nowLocalStr } from '@/utils/format'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 
@@ -106,7 +106,7 @@ const advanceJob = (jobId: string) => {
     if (job.progress >= 100) {
       window.clearInterval(timer)
       job.status = 'done'
-      job.finishedAt = new Date().toISOString().slice(0, 19).replace('T', ' ')
+      job.finishedAt = nowLocalStr('second')
       history.value.unshift({
         id: `RPT-${Date.now()}`,
         name: `${job.templateName}（${job.taskId}）`,
@@ -115,7 +115,7 @@ const advanceJob = (jobId: string) => {
         templateType: job.templateType,
         creator: '李工',
         version: 'V1.0',
-        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        createdAt: nowLocalStr(),
         size: `${(Math.random() * 3 + 0.5).toFixed(1)} MB`
       })
       ElMessage.success(`${job.templateName} 生成完成`)

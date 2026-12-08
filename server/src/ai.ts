@@ -1,4 +1,4 @@
-﻿import { spawn } from "child_process"
+import { spawn } from "child_process"
 import path from "path"
 import fs from "fs"
 import type {
@@ -29,6 +29,13 @@ function getModelWeightsDir(): string {
   const envDir = process.env.MODEL_WEIGHTS_DIR
   if (envDir && fs.existsSync(envDir)) return envDir
 
+  // 尝试桌面 RDS_models 目录（新模型）
+  const rdsDir = path.join(
+    process.env.USERPROFILE || process.env.HOME || ".",
+    "Desktop", "比赛", "交通大赛", "RDS_models", "RDS_models"
+  )
+  if (fs.existsSync(rdsDir)) return rdsDir
+
   // 尝试桌面 wy 目录
   const desktopDir = path.join(
     process.env.USERPROFILE || process.env.HOME || ".",
@@ -38,15 +45,22 @@ function getModelWeightsDir(): string {
   )
   if (fs.existsSync(desktopDir)) return desktopDir
 
+  // 尝试桌面 比赛/交通大赛/wy 目录
+  const desktopDir2 = path.join(
+    process.env.USERPROFILE || process.env.HOME || ".",
+    "Desktop", "比赛", "交通大赛", "wy", "wy"
+  )
+  if (fs.existsSync(desktopDir2)) return desktopDir2
+
   return "./models"
 }
 
 const MODEL_WEIGHT_PATHS: Record<InferenceModel, string> = {
-  "MDL-B0": path.join(getModelWeightsDir(), "B0_基线", "模型权重", "best.pt"),
-  "MDL-B1": path.join(getModelWeightsDir(), "B1_光照增强", "模型权重", "best.pt"),
-  "MDL-B2": path.join(getModelWeightsDir(), "B2_注意力改进", "模型权重", "best.pt"),
-  "MDL-B2v2": path.join(getModelWeightsDir(), "B2v2_权重迁移修复", "模型权重", "best.pt"),
-  "MDL-B3": path.join(getModelWeightsDir(), "B3_轻量化", "模型权重", "best.pt"),
+  "MDL-B0": path.join(process.cwd(), "server", "models", "best.pt"),
+  "MDL-B1": path.join(process.cwd(), "server", "models", "best.pt"),
+  "MDL-B2": path.join(process.cwd(), "server", "models", "best.pt"),
+  "MDL-B2v2": path.join(process.cwd(), "server", "models", "best.pt"),
+  "MDL-B3": path.join(process.cwd(), "server", "models", "best.pt"),
 }
 
 /** 持久化的检测记录（按 taskId 分组，内存缓存） */
@@ -309,3 +323,6 @@ export function restorePersistentDetections(taskId: string, dets: PersistentDete
 export function getAllPersistentDetections(): Map<string, PersistentDetection[]> {
   return persistentDetections
 }
+
+
+

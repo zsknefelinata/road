@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -19,6 +19,7 @@ import {
 } from 'lucide-vue-next'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { tasksApi } from '@/api'
+import { nowLocalStr } from '@/utils/format'
 import { ROAD_SAMPLE_IMAGES, TASK_STATUS_META } from '@/constants/business'
 import type { TaskCreatePayload, TaskDetail, TaskItem, TaskStatus } from '@/types'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -168,7 +169,7 @@ const simulateUpload = async (files: File[]) => {
     uploadProgress.value = 100
     list.forEach((item) => { item.progress = 100; item.status = "done" })
     target.imageCount += result.totalFiles
-    target.updatedAt = new Date().toISOString().slice(0, 16).replace("T", " ")
+    target.updatedAt = nowLocalStr()
     ElMessage.success("已上传 " + result.totalFiles + " 个文件，可开始识别")
   } catch {
     window.clearInterval(timer)
@@ -193,7 +194,7 @@ const batchAction = async (action: 'start' | 'fail' | 'archive') => {
   allTasks.value.forEach((task) => {
     if (ids.includes(task.id)) {
       task.status = map[action]
-      task.updatedAt = new Date().toISOString().slice(0, 16).replace('T', ' ')
+      task.updatedAt = nowLocalStr()
     }
   })
   selection.value = []
@@ -206,7 +207,7 @@ const startUploadedRecognition = async () => {
   try {
     await tasksApi.batch("start", [task.id])
     task.status = "recognizing"
-    task.updatedAt = new Date().toISOString().slice(0, 16).replace("T", " ")
+    task.updatedAt = nowLocalStr()
     ElMessage.success("识别任务已启动，正在推理中...")
   } catch {
     task.status = "failed"

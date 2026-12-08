@@ -23,7 +23,11 @@ import {
 
 const ok = (data: unknown) => ({ code: 0, data, message: 'success' })
 
-const now = () => new Date().toISOString().slice(0, 16).replace('T', ' ')
+const now = () => {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
 
 export default [
   { url: '/api/dashboard/kpi', method: 'get', response: () => ok(kpis) },

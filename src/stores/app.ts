@@ -1,4 +1,5 @@
 ﻿import { defineStore } from 'pinia'
+import { nowLocalStr } from '@/utils/format'
 import type { AuditLog, UserInfo } from '@/types'
 
 interface AppState {
@@ -23,7 +24,7 @@ export const useAppStore = defineStore('app', {
     addAuditLog(module: string, action: string, target = '', detail = '') {
       const log: AuditLog = {
         id: `AUD-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
-        time: new Date().toISOString().slice(0, 19).replace('T', ' '),
+        time: nowLocalStr('second'),
         module,
         action,
         target,

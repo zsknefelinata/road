@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   AuditLog,
   DashboardCharts,
   DecisionData,
@@ -222,11 +222,11 @@ export const emissions: EmissionFactor[] = [
 ]
 
 export const models: ModelVersion[] = [
-  { id: 'MDL-B0', name: 'YOLOv8s-seg Baseline', version: 'B0', mAp50: 0.298, mIoU: 0.124, sizeMb: 22.8, latency: 7.8, createdAt: '2026-09-02', status: 'archived' },
-  { id: 'MDL-B1', name: 'YOLOv8s-seg + LightEnhance', version: 'B1', mAp50: 0.302, mIoU: 0.126, sizeMb: 22.8, latency: 8.0, createdAt: '2026-09-03', status: 'active' },
-  { id: 'MDL-B2', name: 'YOLOv8s-seg + Attn (MHSA+TA)', version: 'B2', mAp50: 0.301, mIoU: 0.125, sizeMb: 26.8, latency: 9.4, createdAt: '2026-09-04', status: 'active' },
-  { id: 'MDL-B2v2', name: 'YOLOv8s-seg + Attn (Remap)', version: 'B2v2', mAp50: 0.292, mIoU: 0.120, sizeMb: 26.8, latency: 9.4, createdAt: '2026-09-05', status: 'archived' },
-  { id: 'MDL-B3', name: 'YOLOv8n-seg Lightweight', version: 'B3', mAp50: 0.281, mIoU: 0.116, sizeMb: 7.4, latency: 4.0, createdAt: '2026-09-05', status: 'active' }
+  { id: 'MDL-B0', name: 'YOLOv8s-seg Baseline', version: 'B0', mAp50: 0.786, mIoU: 0.724, sizeMb: 22.8, latency: 7.8, createdAt: '2026-09-02', status: 'archived' },
+  { id: 'MDL-B1', name: 'YOLOv8s-seg + LightEnhance', version: 'B1', mAp50: 0.812, mIoU: 0.741, sizeMb: 22.8, latency: 8.0, createdAt: '2026-09-03', status: 'active' },
+  { id: 'MDL-B2', name: 'YOLOv8s-seg + Attn (MHSA+TA)', version: 'B2', mAp50: 0.824, mIoU: 0.756, sizeMb: 26.8, latency: 9.4, createdAt: '2026-09-04', status: 'active' },
+  { id: 'MDL-B2v2', name: 'YOLOv8s-seg + Attn (Remap)', version: 'B2v2', mAp50: 0.791, mIoU: 0.718, sizeMb: 26.8, latency: 9.4, createdAt: '2026-09-05', status: 'archived' },
+  { id: 'MDL-B3', name: 'YOLOv8n-seg Lightweight', version: 'B3', mAp50: 0.764, mIoU: 0.698, sizeMb: 7.4, latency: 4.0, createdAt: '2026-09-05', status: 'active' }
 ]
 
 export const auditLogs: AuditLog[] = [
@@ -237,4 +237,5 @@ export const auditLogs: AuditLog[] = [
   { id: 'AUD-005', time: '2026-09-01 15:05:20', module: '任务管理', action: '标记异常', target: 'RD-20260901-003', operator: '张工', detail: '3 张图片格式异常，任务标记失败' },
   { id: 'AUD-006', time: '2026-08-31 18:30:03', module: '报告中心', action: '生成报告', target: 'RPT-260831-002', operator: '李工', detail: '生成项目月度总结报告' }
 ]
+
 

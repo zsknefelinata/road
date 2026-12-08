@@ -15,6 +15,10 @@ import time
 from pathlib import Path
 from typing import Any
 
+import os
+# 将 ultralytics 配置目录指向可写位置，避免权限问题
+os.environ['YOLO_CONFIG_DIR'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.ultralytics')
+
 try:
     from ultralytics import YOLO
     import numpy as np

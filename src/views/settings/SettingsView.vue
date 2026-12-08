@@ -16,6 +16,7 @@ import {
 } from 'lucide-vue-next'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { settingsApi } from '@/api'
+import { nowLocalStr } from '@/utils/format'
 import { DISEASE_LABELS } from '@/constants/business'
 import type { AuditLog, DiseaseType, EmissionFactor, ModelVersion, ProcessItem } from '@/types'
 import { useAppStore } from '@/stores/app'
@@ -118,7 +119,7 @@ const addEmission = () => {
     year: 2026,
     region: '全国',
     version: '2026.1',
-    updatedAt: new Date().toISOString().slice(0, 10)
+    updatedAt: nowLocalStr('date')
   })
 }
 

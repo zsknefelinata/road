@@ -1,5 +1,5 @@
-﻿<script setup lang="ts">
-import { computed, ref } from 'vue'
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
 import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-vue-next'
 import type { DetectionItem } from '@/types'
 import { DISEASE_COLORS, DISEASE_LABELS } from '@/constants/business'
@@ -15,6 +15,7 @@ const props = withDefaults(defineProps<{
 })
 
 const stage = ref<HTMLElement>()
+const imgRef = ref<HTMLImageElement>()
 const scale = ref(1)
 const tx = ref(0)
 const ty = ref(0)
@@ -24,11 +25,56 @@ let startY = 0
 let originX = 0
 let originY = 0
 
+// 画布固定尺寸
+const CANVAS_W = 800
+const CANVAS_H = 600
+
+// 图片实际自然尺寸
+const imgNaturalW = ref(CANVAS_W)
+const imgNaturalH = ref(CANVAS_H)
+
+// 监听图片 URL 变化，重置尺寸并在加载后更新
+watch(() => props.imageUrl, () => {
+  imgNaturalW.value = CANVAS_W
+  imgNaturalH.value = CANVAS_H
+})
+
+const onImgLoad = () => {
+  if (imgRef.value && imgRef.value.naturalWidth) {
+    imgNaturalW.value = imgRef.value.naturalWidth
+    imgNaturalH.value = imgRef.value.naturalHeight
+  }
+}
+
+// 计算 object-fit: cover 下的实际渲染尺寸与偏移
+const coverMetrics = computed(() => {
+  const nw = imgNaturalW.value || CANVAS_W
+  const nh = imgNaturalH.value || CANVAS_H
+  const scaleFactor = Math.max(CANVAS_W / nw, CANVAS_H / nh)
+  const rw = nw * scaleFactor
+  const rh = nh * scaleFactor
+  const ox = (CANVAS_W - rw) / 2
+  const oy = (CANVAS_H - rh) / 2
+  return { rw, rh, ox, oy }
+})
+
 const transformStyle = computed(() => `translate(${tx.value}px, ${ty.value}px) scale(${scale.value})`)
 const showOverlay = computed(() => (props.mode === 'overlay' || props.enhance) && props.overlayItems.length > 0)
 const visibleOverlay = computed(() => props.overlayItems.filter((item) => item.status !== 'false_positive'))
 
-const toPoints = (item: DetectionItem) => item.polygon.map((point) => `${point.x * 800},${point.y * 600}`).join(' ')
+// 将归一化坐标映射到 object-fit: cover 后的实际显示坐标
+const toPoints = (item: DetectionItem) => {
+  const { rw, rh, ox, oy } = coverMetrics.value
+  return item.polygon.map((point) => `${point.x * rw + ox},${point.y * rh + oy}`).join(' ')
+}
+
+const labelPos = (item: DetectionItem) => {
+  const { rw, rh, ox, oy } = coverMetrics.value
+  return {
+    x: item.polygon[0].x * rw + ox,
+    y: item.polygon[0].y * rh + oy - 8
+  }
+}
 
 const zoom = (factor: number) => {
   scale.value = Math.min(3, Math.max(0.6, scale.value * factor))
@@ -76,8 +122,8 @@ const onPointerUp = () => {
       @pointerleave='onPointerUp'
     >
       <div class='stage-canvas' :style='{ transform: transformStyle }'>
-        <img :src='imageUrl' draggable='false' alt='路面病害样本' />
-        <svg v-if='showOverlay' class='overlay-layer' viewBox='0 0 800 600'>
+        <img ref='imgRef' :src='imageUrl' draggable='false' alt='路面病害样本' @load='onImgLoad' />
+        <svg v-if='showOverlay' class='overlay-layer' :viewBox='`0 0 ${CANVAS_W} ${CANVAS_H}`'>
           <polygon
             v-for='item in visibleOverlay'
             :key='item.id'
@@ -90,8 +136,8 @@ const onPointerUp = () => {
           <text
             v-for='item in visibleOverlay'
             :key='item.id + "-label"'
-            :x='item.polygon[0].x * 800'
-            :y='item.polygon[0].y * 600 - 8'
+            :x='labelPos(item).x'
+            :y='labelPos(item).y'
             :fill='DISEASE_COLORS[item.type]'
             font-size='14'
             font-weight='600'

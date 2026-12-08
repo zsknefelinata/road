@@ -29,3 +29,13 @@ export function downloadMockFile(filename: string, content: string, mime = 'text
 export function randomId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36).toUpperCase()}`
 }
+
+export function nowLocalStr(precision: 'date' | 'minute' | 'second' = 'minute'): string {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  if (precision === 'date') return date
+  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  if (precision === 'minute') return `${date} ${time}`
+  return `${date} ${time}:${pad(d.getSeconds())}`
+}
