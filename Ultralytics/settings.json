@@ -1,0 +1,19 @@
+{
+  "settings_version": "0.0.8",
+  "datasets_dir": "C:\\Users\\Nefelibata\\Documents\\ChatGPT\\\u4ea4\u901a\u521b\u65b0\u5927\u8d5b\\datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "05e2fe59fbd36f5b6c495f9429e2ffc834d89e31dc150b2f4bbacdf5ffcff99a",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "mlflow": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}
