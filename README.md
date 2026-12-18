@@ -172,5 +172,5 @@ npm run build
 
 - **不提交运行期数据**：`low-carbon/backend/server/data/`（因子、方案、运行记录 4 个 JSON）已在 `.gitignore` 中忽略；删掉该目录或调用 `POST /api/factors/reset`、`POST /api/schemes/reset` 即恢复出厂（18 因子 / 4 方案）。
 - **Node 版本**：低碳后端需 Node ≥ 22.6（见 `low-carbon/backend/package.json` 的 `engines` 与 `scripts/check-env.mjs`）；原型前端需 Node 18+。
-- **行尾**：`.gitattributes` 固定 `*.sh` 为 LF、`*.bat` 为 CRLF，避免跨平台脚本无法执行。
-- **交付包校验**：`low-carbon/backend/MANIFEST.sha256.txt` 记录包内逐文件 SHA-256，可在 `low-carbon/backend/` 目录下用 `sha256sum -c MANIFEST.sha256.txt` 校验。
+- **行尾**：`.gitattributes` 对 `low-carbon/backend/**` 设 `-text`，交付包文件按原样字节保存，不因平台转换行尾。
+- **交付包校验**：`low-carbon/backend/` 通过 `.gitattributes` 设为 `-text`，按交付字节原样入库（不做行尾转换），任意平台克隆后都可在该目录下执行 `sha256sum -c MANIFEST.sha256.txt` 逐文件校验（36 项全部 OK）。
