@@ -33,12 +33,12 @@ export const diseaseDist = [
 ]
 
 export const routeDist = [
-  { road: 'S301 K12+000', county: '城关街道', count: 18, completed: 15 },
-  { road: 'X023 K5+200', county: '石桥镇', count: 14, completed: 9 },
-  { road: 'Y118 K8+300', county: '杨河乡', count: 12, completed: 8 },
-  { road: 'G205 K352+600', county: '北坡镇', count: 11, completed: 11 },
-  { road: 'S219 K77+100', county: '红岩镇', count: 9, completed: 6 },
-  { road: 'X045 K2+900', county: '柳湾镇', count: 7, completed: 5 }
+  { road: '江门大道 K12+000', county: '环市街道', count: 18, completed: 15 },
+  { road: 'S270 K51+486', county: '棠下镇', count: 14, completed: 9 },
+  { road: 'Y161 K8+300', county: '圣堂镇', count: 12, completed: 8 },
+  { road: 'G325 K96+200', county: '沙坪街道', count: 11, completed: 11 },
+  { road: 'S364 K12+100', county: '会城街道', count: 9, completed: 6 },
+  { road: 'X545 K2+900', county: '赤坎镇', count: 7, completed: 5 }
 ]
 
 export const trend = [
@@ -71,7 +71,7 @@ export let tasks: TaskItem[] = [
 ]
 
 export const taskFlows: TaskFlow[] = [
-  { time: '2026-09-02 09:20', event: '创建任务', operator: '李工', description: '新建巡检任务 S301 城区段专项巡检' },
+  { time: '2026-09-02 09:20', event: '创建任务', operator: '李工', description: '新建巡检任务 江门大道 蓬江段专项巡检' },
   { time: '2026-09-02 09:24', event: '批量上传', operator: '李工', description: '上传 24 张影像，全部通过格式检查' },
   { time: '2026-09-02 09:30', event: '启动识别', operator: '系统', description: '进入 AI 识别流水线（模型训练中）' },
   { time: '2026-09-02 09:42', event: '识别完成', operator: '系统', description: '识别 14 处病害，平均置信度 0.91' },
@@ -176,12 +176,12 @@ export const statsData: StatsData = {
     { label: '识别中任务', count: 3, type: 'task' }
   ],
   rows: [
-    { road: 'S301 K12+000', county: '城关街道', diseaseCount: 18, avgGrade: '轻', schemeCount: 2, estimatedReduction: 0.86, reportStatus: '待生成' },
-    { road: 'X023 K5+200', county: '石桥镇', diseaseCount: 14, avgGrade: '中', schemeCount: 1, estimatedReduction: 0.72, reportStatus: '已生成' },
-    { road: 'Y118 K8+300', county: '杨河乡', diseaseCount: 12, avgGrade: '中', schemeCount: 1, estimatedReduction: 0.55, reportStatus: '待复核' },
-    { road: 'G205 K352+600', county: '北坡镇', diseaseCount: 11, avgGrade: '轻', schemeCount: 2, estimatedReduction: 0.93, reportStatus: '已生成' },
-    { road: 'S219 K77+100', county: '红岩镇', diseaseCount: 9, avgGrade: '轻', schemeCount: 1, estimatedReduction: 0.47, reportStatus: '已生成' },
-    { road: 'X045 K2+900', county: '柳湾镇', diseaseCount: 7, avgGrade: '重', schemeCount: 1, estimatedReduction: 0.0, reportStatus: '异常' }
+    { road: '江门大道 K12+000', county: '环市街道', diseaseCount: 18, avgGrade: '轻', schemeCount: 2, estimatedReduction: 0.86, reportStatus: '待生成' },
+    { road: 'S270 K51+486', county: '棠下镇', diseaseCount: 14, avgGrade: '中', schemeCount: 1, estimatedReduction: 0.72, reportStatus: '已生成' },
+    { road: 'Y161 K8+300', county: '圣堂镇', diseaseCount: 12, avgGrade: '中', schemeCount: 1, estimatedReduction: 0.55, reportStatus: '待复核' },
+    { road: 'G325 K96+200', county: '沙坪街道', diseaseCount: 11, avgGrade: '轻', schemeCount: 2, estimatedReduction: 0.93, reportStatus: '已生成' },
+    { road: 'S364 K12+100', county: '会城街道', diseaseCount: 9, avgGrade: '轻', schemeCount: 1, estimatedReduction: 0.47, reportStatus: '已生成' },
+    { road: 'X545 K2+900', county: '赤坎镇', diseaseCount: 7, avgGrade: '重', schemeCount: 1, estimatedReduction: 0.0, reportStatus: '异常' }
   ]
 }
 
@@ -199,8 +199,8 @@ export const reportQueue: ReportJob[] = [
 ]
 
 export const reportHistory: ReportHistory[] = [
-  { id: 'RPT-260901-004', name: 'G205 北坡镇低碳养护报告', scope: '单任务', taskId: 'RD-20260901-005', templateType: 'maintenance', creator: '李工', version: 'V1.2', createdAt: '2026-09-01 20:08', size: '2.4 MB' },
-  { id: 'RPT-260901-003', name: 'S219 红岩镇巡检报告', scope: '单任务', taskId: 'RD-20260901-004', templateType: 'inspection', creator: '王工', version: 'V1.1', createdAt: '2026-09-01 19:10', size: '3.1 MB' },
+  { id: 'RPT-260901-004', name: 'G325 沙坪段低碳养护报告', scope: '单任务', taskId: 'RD-20260901-005', templateType: 'maintenance', creator: '李工', version: 'V1.2', createdAt: '2026-09-01 20:08', size: '2.4 MB' },
+  { id: 'RPT-260901-003', name: 'S364 会城段巡检报告', scope: '单任务', taskId: 'RD-20260901-004', templateType: 'inspection', creator: '王工', version: 'V1.1', createdAt: '2026-09-01 19:10', size: '3.1 MB' },
   { id: 'RPT-260831-002', name: '项目月度总结（8月）', scope: '全项目', templateType: 'summary', creator: '李工', version: 'V1.0', createdAt: '2026-08-31 18:30', size: '1.8 MB' },
   { id: 'RPT-260828-001', name: 'X045 异常任务核查说明', scope: '单任务', taskId: 'RD-20260901-003', templateType: 'inspection', creator: '张工', version: 'V1.0', createdAt: '2026-08-28 11:12', size: '0.7 MB' }
 ]
@@ -214,11 +214,14 @@ export const processes: ProcessItem[] = [
 ]
 
 export const emissions: EmissionFactor[] = [
-  { id: 'EF-001', name: '沥青混合料', value: 0.214, unit: 't CO2e/t', source: 'IPCC 2024 默认值', year: 2024, region: '全国', version: '2024.2', updatedAt: '2026-08-15' },
-  { id: 'EF-002', name: '普通硅酸盐水泥', value: 0.831, unit: 't CO2e/t', source: '中国建筑材料碳排放因子库', year: 2023, region: '全国', version: '2023.1', updatedAt: '2026-08-15' },
-  { id: 'EF-003', name: '柴油（施工机械）', value: 3.186, unit: 't CO2e/t', source: '生态环境部核算指南 2022', year: 2022, region: '全国', version: '2022.3', updatedAt: '2026-08-15' },
-  { id: 'EF-004', name: '公路货运（吨公里）', value: 0.102, unit: 'kg CO2e/t·km', source: '省级温室气体清单编制指南', year: 2021, region: '华东', version: '2021.1', updatedAt: '2026-08-18' },
-  { id: 'EF-005', name: '电网电力（施工）', value: 0.5568, unit: 't CO2e/MWh', source: '全国电网排放因子 2022', year: 2022, region: '全国', version: '2022.1', updatedAt: '2026-08-18' }
+  // 2026-12-14 校核：五条全部替换为可在 GB/T 51366-2019 原文章节或生态环境部公告中逐条对照的取值。
+  // 旧值（0.214 / 0.831 / 3.186 / 0.102 / 0.5568）分别存在「来源不可核」「与标准表不符」「年份标错」问题，
+  // 详见 文档/AI模块完整改动报告_v1.0.md 第 3 节。改动依据逐条写在 source 里，不写无法回查的概括名。
+  { id: 'EF-001', name: '沥青混合料（AC-13 派生）', value: 0.03807, unit: 't CO2e/t', source: '派生：GB/T 51366-2019 附录D（沥青5.5%/矿粉2.5%/集料92%）+《沥青路面预防养护工程的碳排放分析》表2 拌合台班', year: 2019, region: '全国', version: '2026.1', updatedAt: '2026-12-14' },
+  { id: 'EF-002', name: '普通硅酸盐水泥', value: 0.735, unit: 't CO2e/t', source: 'GB/T 51366-2019 附录D 表D.0.1（735 kgCO2e/t，市场平均）', year: 2019, region: '全国', version: '2026.1', updatedAt: '2026-12-14' },
+  { id: 'EF-003', name: '柴油（施工机械）', value: 3.1451, unit: 't CO2e/t', source: 'GB/T 51366-2019 附录A（43.33 GJ/t × 20.2 tC/TJ × 98% × 44/12 = 3.1451）', year: 2019, region: '全国', version: '2026.1', updatedAt: '2026-12-14' },
+  { id: 'EF-004', name: '公路货运（吨公里）', value: 0.179, unit: 'kg CO2e/t·km', source: 'GB/T 51366-2019 附录E 表E.0.1（中型柴油货车 载重8t）', year: 2019, region: '全国', version: '2026.1', updatedAt: '2026-12-14' },
+  { id: 'EF-005', name: '电网电力（施工）', value: 0.5306, unit: 't CO2e/MWh', source: '生态环境部、国家统计局《2023年电力二氧化碳排放因子》表1 全国电力平均 0.5306 kgCO2/kWh', year: 2023, region: '全国', version: '2023.1', updatedAt: '2026-12-14' }
 ]
 
 // 说明：本机实际只有一份权重文件 server/models/best.pt（YOLO26s-seg，D00/D40 两类，
@@ -243,7 +246,7 @@ export const auditLogs: AuditLog[] = [
   { id: 'AUD-001', time: '2026-09-02 10:58:12', module: '量化评估', action: '人工修正', target: 'DIM-002', operator: '王工', detail: '将坑槽面积由 0.24 平方米修正为 0.26 平方米' },
   { id: 'AUD-002', time: '2026-09-02 10:52:08', module: '智能识别', action: '标记误检', target: 'DET-008', operator: '王工', detail: '低置信度坑槽候选标记为误检' },
   { id: 'AUD-003', time: '2026-09-02 09:30:11', module: '任务管理', action: '启动识别', target: 'RD-20260902-003', operator: '李工', detail: '24 张影像进入识别流水线' },
-  { id: 'AUD-004', time: '2026-09-01 20:08:45', module: '报告中心', action: '生成报告', target: 'RPT-260901-004', operator: '李工', detail: '生成 G205 北坡镇低碳养护报告' },
+  { id: 'AUD-004', time: '2026-09-01 20:08:45', module: '报告中心', action: '生成报告', target: 'RPT-260901-004', operator: '李工', detail: '生成 G325 沙坪段低碳养护报告' },
   { id: 'AUD-005', time: '2026-09-01 15:05:20', module: '任务管理', action: '标记异常', target: 'RD-20260901-003', operator: '张工', detail: '3 张图片格式异常，任务标记失败' },
   { id: 'AUD-006', time: '2026-08-31 18:30:03', module: '报告中心', action: '生成报告', target: 'RPT-260831-002', operator: '李工', detail: '生成项目月度总结报告' }
 ]

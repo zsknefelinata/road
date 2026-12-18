@@ -1,12 +1,21 @@
 /**
  * 路面养护 LCA 因子库（engine.ts 的数据层）
  *
- * 与项目「系统设置 → 排放因子库」保持同源，数值与出处可逐条回查：
- *   EF-001 沥青混合料 0.214 tCO2e/t   IPCC 2024 默认值
- *   EF-002 水泥        0.831 tCO2e/t   中国建材碳排放因子库 2023
- *   EF-003 柴油        3.186 tCO2e/t   生态环境部核算指南 2022
- *   EF-004 公路货运    0.102 kgCO2e/t·km  省级温室气体清单指南 2021
- *   EF-005 电网电力    0.5568 tCO2e/MWh   全国电网排放因子 2022
+ * 与项目「系统设置 → 排放因子库」保持同源，数值与出处可逐条回查（2026-12-14 校核后）：
+ *   EF-001 沥青混合料 0.03807 tCO2e/t  派生（GB/T 51366 附录D + 论文表2 拌合台班）
+ *   EF-002 水泥        0.735   tCO2e/t  GB/T 51366-2019 附录D 表D.0.1
+ *   EF-003 柴油        3.1451  tCO2e/t  GB/T 51366-2019 附录A（含碳量法）
+ *   EF-004 公路货运    0.179 kgCO2e/t·km GB/T 51366-2019 附录E 表E.0.1（8t 柴油货车）
+ *   EF-005 电网电力    0.5306 tCO2e/MWh 生态环境部《2023年电力二氧化碳排放因子》表1
+ *
+ * ⚠️ 本文件仍有三处未对齐，**不要当成已核实数据用**（详见 文档/AI模块完整改动报告_v1.0.md §4）：
+ *   1. bitumen 石油沥青 310：来源原标「IPCC 2024 默认值」，IPCC 无此条目；论文表1 的 SBS 改性
+ *      沥青为 295.91。基础沥青与改性沥青不是同一物质，未定口径前不擅自改。
+ *   2. aggregate 集料 6.2：与论文表 1 的碎石 3.87、GB/T 51366 附录D 的约 2.425 三个值并存，
+ *      差值来自是否含开采破碎，需定边界。
+ *   3. filler 矿粉 88：比论文表 1 的 7.36 高 12 倍，88 更像磨细矿渣粉。物质口径未明，不改。
+ *   另外 diesel 那一条把 CO2 2680 与 CH4 0.9、N2O 0.32 分列，其中 CH4 量级明显偏大
+ *   （柴油固定燃烧 CH4 通常不到 0.01 kg/t），属气体拆分错误，需连同排放源类型一起重做。
  *
  * 过程排放按「生产 1 单位过程」的直接排放计（kg 基本流 / unit），
  * 上游消耗通过 inputs 进入技术圈矩阵 A，由 (I-A)^-1 展开为完全排放。
@@ -27,6 +36,8 @@ export interface EmissionDef {
   amount: number
   uncertainty?: { dist: 'lognormal'; gsd: number }
 }
+
+import { JM_PRICES } from './prices'
 
 export interface ProcessDef {
   name: string
@@ -78,22 +89,22 @@ export const STAGE_LABEL: Record<Stage, string> = {
 
 /**
  * 技术圈过程。inputs 为该过程生产 1 单位所需的上游过程量；
- * emissions 为直接排放；cost 为元/单位。
+ * emissions 为直接排放；cost 为元/单位，主材单价取自 `prices.ts`（江门口径，含税到场）。
  */
 export const PROCESSES: Record<string, ProcessDef> = {
   bitumen: {
     name: '石油沥青',
     unit: 't',
-    source: 'IPCC 2024 默认值',
+    source: '⚠️ 待核：原标「IPCC 2024 默认值」，IPCC 无此条目',
     emissions: [{ flow: 'co2', amount: 310, stage: 'material', uncertainty: { dist: 'lognormal', gsd: 1.22 } }],
-    cost: 4200
+    cost: JM_PRICES.bitumen.value
   },
   aggregate: {
     name: '集料',
     unit: 't',
     source: '省级清单指南 2021',
     emissions: [{ flow: 'co2', amount: 6.2, stage: 'material', uncertainty: { dist: 'lognormal', gsd: 1.18 } }],
-    cost: 95
+    cost: JM_PRICES.aggregate.value
   },
   filler: {
     name: '矿粉填料',
@@ -105,9 +116,9 @@ export const PROCESSES: Record<string, ProcessDef> = {
   cement: {
     name: '普通硅酸盐水泥',
     unit: 't',
-    source: '中国建材碳排放因子库 2023',
-    emissions: [{ flow: 'co2', amount: 680, stage: 'material', uncertainty: { dist: 'lognormal', gsd: 1.18 } }],
-    cost: 520
+    source: 'GB/T 51366-2019 附录D 表D.0.1（市场平均 735 kgCO2e/t）',
+    emissions: [{ flow: 'co2', amount: 735, stage: 'material', uncertainty: { dist: 'lognormal', gsd: 1.18 } }],
+    cost: JM_PRICES.cement.value
   },
   lime: {
     name: '石灰',
@@ -129,20 +140,20 @@ export const PROCESSES: Record<string, ProcessDef> = {
     source: '中国建材碳排放因子库 2023',
     inputs: { bitumen: 0.55, polymer: 0.12, filler: 0.2 },
     emissions: [{ flow: 'co2', amount: 96, stage: 'material', uncertainty: { dist: 'lognormal', gsd: 1.24 } }],
-    cost: 6800
+    cost: JM_PRICES.sealant.value
   },
   asphaltMix: {
     name: '沥青混合料（含拌合）',
     unit: 't',
-    source: 'IPCC 2024 默认值 EF-001',
+    source: '⚠️ 待核：原标「IPCC 2024 默认值 EF-001」，EF-001 已改为派生口径 0.03807',
     inputs: { bitumen: 0.052, aggregate: 0.918, filler: 0.03, diesel: 0.014, electricity: 0.006 },
     emissions: [{ flow: 'co2', amount: 12, stage: 'material', uncertainty: { dist: 'lognormal', gsd: 1.15 } }],
-    cost: 430
+    cost: JM_PRICES.asphaltMix.value
   },
   emulsion: {
     name: '乳化沥青',
     unit: 't',
-    source: 'IPCC 2024 默认值',
+    source: '⚠️ 待核：原标「IPCC 2024 默认值」，IPCC 无此条目',
     inputs: { bitumen: 0.6, electricity: 0.018, lime: 0.01 },
     emissions: [{ flow: 'co2', amount: 42, stage: 'material', uncertainty: { dist: 'lognormal', gsd: 1.2 } }],
     cost: 2600
@@ -161,15 +172,15 @@ export const PROCESSES: Record<string, ProcessDef> = {
   electricity: {
     name: '电网电力（施工）',
     unit: 'MWh',
-    source: '全国电网排放因子 2022 · EF-005',
-    emissions: [{ flow: 'co2', amount: 556.8, stage: 'construction', uncertainty: { dist: 'lognormal', gsd: 1.12 } }],
+    source: '生态环境部《2023年电力二氧化碳排放因子》表1（全国 0.5306 kgCO2/kWh）',
+    emissions: [{ flow: 'co2', amount: 530.6, stage: 'construction', uncertainty: { dist: 'lognormal', gsd: 1.12 } }],
     cost: 780
   },
   haul: {
     name: '公路货运',
     unit: 't·km',
-    source: '省级温室气体清单指南 2021 · EF-004',
-    emissions: [{ flow: 'co2', amount: 0.102, stage: 'transport', uncertainty: { dist: 'lognormal', gsd: 1.35 } }],
+    source: 'GB/T 51366-2019 附录E 表E.0.1（中型柴油货车 8t）',
+    emissions: [{ flow: 'co2', amount: 0.179, stage: 'transport', uncertainty: { dist: 'lognormal', gsd: 1.35 } }],
     cost: 0.62
   },
   water: {
@@ -315,7 +326,7 @@ export const DISTRESSES: Record<string, DistressDef> = {
 
 /** 示范路段模型（用于报告表头与净现值折算的基线说明） */
 export const ROAD_MODEL: RoadModel = {
-  name: 'S301 城区段示范路',
+  name: '江门大道 蓬江段示范路',
   laneKm: 2.4,
   laneWidth: 3.75,
   structure: '沥青混凝土面层 + 水稳基层'

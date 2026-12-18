@@ -1,4 +1,4 @@
-﻿export type DiseaseType = 'transverse' | 'longitudinal' | 'alligator' | 'pothole'
+export type DiseaseType = 'transverse' | 'longitudinal' | 'alligator' | 'pothole'
 export type TaskStatus = 'pending' | 'recognizing' | 'reviewing' | 'deciding' | 'completed' | 'failed'
 export type FlagStatus = 'pending' | 'confirmed' | 'false_positive'
 export type MeasureMode = 'camera' | 'ruler' | 'none'
@@ -317,4 +317,83 @@ export interface UploadResult {
 
 export interface ModelWithActive extends ModelVersion {
   active: boolean
+}
+
+// ── AI 多模型路由相关类型（source 沿用 deepseek 标识代表真实 AI 应答）──
+
+export interface AiProviderStatus {
+  id: string
+  name: string
+  model: string
+  visionModel: string
+  enabled: boolean
+  /** 是否允许在页面上自主启停（主模型常开） */
+  toggleable?: boolean
+  configured: boolean
+  /** 每日调用上限，0 = 不限 */
+  dailyLimit?: number
+  /** 今天已用次数 */
+  usedToday?: number
+}
+
+export interface AiStatus {
+  configured: boolean
+  strategy: 'priority' | 'roundrobin'
+  providers: AiProviderStatus[]
+  model: string
+  visionConfigured: boolean
+  visionModel: string
+  baseUrl: string
+  message: string
+}
+
+export interface ChatMessage {
+  role: 'system' | 'user' | 'assistant'
+  content: string
+}
+
+export interface AiChatResult {
+  answer: string
+  source: 'deepseek' | 'local' | 'fallback' | 'error'
+  /** 是否已按事实/推测分条标注 */
+  labeled?: boolean
+  model?: string
+  provider?: string
+  attempts?: number
+}
+
+export interface AiAdviceResult {
+  text: string
+  source: 'deepseek' | 'fallback' | 'error'
+  model?: string
+  error?: string
+}
+
+export interface AiReportResult {
+  content: string
+  source: 'deepseek' | 'fallback' | 'error'
+  /** 真正出文的厂家（智谱 / 豆包 / DeepSeek） */
+  provider?: string
+  model?: string
+  error?: string
+}
+
+export interface AiVisionResult {
+  detections: DetectionItem[]
+  summary: string
+  source: 'deepseek' | 'fallback' | 'error'
+  model?: string
+}
+
+/** 看图/看视频：图片、草图、表格、PPT 截图、公式、视频抽帧统一返回 */
+export interface AiAnalyzeResult {
+  answer: string
+  source: 'vision' | 'fallback' | 'error'
+  provider?: string
+  model?: string
+  /** 实际送进模型的画面数量 */
+  frames?: number
+  /** 是否已按「事实/推测」分条标注；false 时前端要提示整段看 */
+  labeled?: boolean
+  error?: string
 }

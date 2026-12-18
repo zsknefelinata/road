@@ -53,7 +53,7 @@ const form = reactive<TaskCreatePayload>({
 })
 
 const roadLevels = ['国道', '省道', '县道', '乡道']
-const counties = ['城关街道', '石桥镇', '杨河乡', '北坡镇', '红岩镇', '柳湾镇', '新店乡', '白水街道']
+const counties = ['环市街道', '棠下镇', '沙坪街道', '会城街道', '台城街道', '赤坎镇', '圣堂镇', '外海街道']
 
 const filteredTasks = computed(() => {
   const q = keyword.value.trim().toLowerCase()
@@ -341,10 +341,10 @@ onMounted(loadTasks)
     <el-drawer v-model="createOpen" title="新建巡检任务" size="460px">
       <el-form label-position="top" :model="form">
         <el-form-item label="任务名称" required>
-          <el-input v-model="form.name" placeholder="例如：S301 城区段专项巡检" maxlength="40" show-word-limit />
+          <el-input v-model="form.name" placeholder="例如：江门大道 蓬江段专项巡检" maxlength="40" show-word-limit />
         </el-form-item>
         <el-form-item label="路段编号" required>
-          <el-input v-model="form.road" placeholder="例如：S301 K12+000-K12+800" />
+          <el-input v-model="form.road" placeholder="例如：江门大道 K12+000-K12+800" />
         </el-form-item>
         <div class="form-grid">
           <el-form-item label="道路等级">

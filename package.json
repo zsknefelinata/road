@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit",
     "server": "npm --prefix server run dev",
-    "server:start": "npm --prefix server run start"
+    "server:start": "npm --prefix server run start",
+    "verify": "npm run type-check && npm --prefix server run verify",
+    "verify:full": "npm run type-check && npm --prefix server run verify && npm run build"
   },
   "dependencies": {
     "axios": "^1.7.9",

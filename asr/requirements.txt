@@ -1,0 +1,50 @@
+# 语音识别服务依赖
+#
+# 安装（推荐，装完即自动启用 SenseVoice）：
+#     python -m venv .venv-sv
+#     .venv-sv\Scripts\python.exe -m pip install -r requirements.txt
+#     asr\start.cmd
+#
+# 国内网络建议加镜像并放大重试（大包多，镜像隧道会断）：
+#     -i https://mirrors.aliyun.com/pypi/simple/ --retries 10 --timeout 60
+
+# ── 基础服务 ──
+fastapi>=0.110
+uvicorn>=0.27
+python-multipart>=0.0.9
+opencc-python-reimplemented>=0.1.7
+
+# ── 音频解码（两个 venv 都要有）──
+# m4a/webm/amr 这些格式 soundfile 读不了，必须走 PyAV。
+# 以前这一条只有 faster-whisper 顺带带进来，于是主引擎环境（.venv-sv）传录音进去
+# 会直接「没听清」——不是听不准，是根本没解出音频。所以显式声明。
+av>=12
+
+# ── 兜底引擎：Whisper ──
+faster-whisper>=1.0
+
+# ── 主引擎：SenseVoice（中文/粤语明显优于 whisper small）──
+#
+# 实测对比（同一段粤语录音）：
+#   whisper small  「呢条路出现坑槽, 应该点样处理, 用咩材料收宝?」  7.3 s
+#   SenseVoice     「呢条路出现坑槽应该点样处理用咩材料修补。」    0.8 s
+# 关键差别在「修补」——whisper 听成「收宝」，SenseVoice 是对的；速度也快约 9 倍。
+#
+# 体积代价：torch 约 500 MB，加上 funasr 依赖树（scikit-learn/numba/llvmlite/
+# librosa/pandas/transformers）总计约 1.5 GB。装不下就注释掉这一段，
+# app.py 会自动回落 whisper，功能不受影响，只是识别质量与速度差一些。
+funasr>=1.1
+modelscope>=1.15
+torch>=2.0
+torchaudio>=2.0
+soundfile>=0.12
+numpy>=1.24
+
+# 说明：模型权重首次运行自动下载到 ~/.cache/modelscope
+#   iic/SenseVoiceSmall                            约 900 MB
+#   iic/speech_fsmn_vad_zh-cn-16k-common-pytorch   约 2 MB
+
+# ── 语音合成（把回答念出来）──
+# 微软在线 Neural 语音，免费、不用 key；断网时服务端会返回 503，
+# 前端自动退回浏览器 speechSynthesis，不影响使用。
+edge-tts>=7.0
