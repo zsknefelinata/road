@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>路面养护低碳决策工作台 v1.0</title>
+<style>
+  :root{
+    --bg:#F7F7F5; --card:#FFFFFF; --line:#E3E1DA; --line2:#EDEBE4;
+    --ink:#1F1E1C; --ink2:#5F5E5A; --ink3:#8A8880;
+    --blue:#185FA5; --blue-bg:#E6F1FB;
+    --green:#3B6D11; --green-bg:#EAF3DE;
+    --amber:#854F0B; --amber-bg:#FAEEDA;
+    --red:#A32D2D; --red-bg:#FCEBEB;
+    --purple:#534AB7; --purple-bg:#EEEDFB;
+    --gray:#F1EFE8;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:13.5px;line-height:1.65;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+  header{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .ver{font-size:11px;color:var(--ink3);border:1px solid var(--line);padding:1px 7px;border-radius:20px}
+  .sub{color:var(--ink2);font-size:12.5px;margin:6px 0 0}
+  .declare{
+    background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;
+    padding:10px 14px;margin:14px 0 0;font-size:12.4px;color:#0C447C;
+  }
+  .declare b{color:#0C447C}
+
+  nav{display:flex;gap:4px;margin:18px 0 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  nav button{
+    background:none;border:none;border-bottom:2px solid transparent;padding:9px 14px;
+    font-size:13.2px;color:var(--ink2);cursor:pointer;font-family:inherit;font-weight:500;
+  }
+  nav button:hover{color:var(--ink)}
+  nav button.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+  .panel{display:none;padding-top:16px}
+  .panel.on{display:block}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:12px}
+  .card h3{font-size:13.5px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card .hint{color:var(--ink2);font-size:12.2px;margin:0 0 12px}
+  .card h3 .tag{
+    font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:20px;letter-spacing:.02em;
+  }
+  .t-ok{background:var(--green-bg);color:var(--green)}
+  .t-proxy{background:var(--amber-bg);color:var(--amber)}
+  .t-gap{background:var(--purple-bg);color:var(--purple)}
+  .t-der{background:var(--blue-bg);color:var(--blue)}
+
+  table{width:100%;border-collapse:collapse;font-size:12.4px}
+  th{
+    text-align:left;font-weight:600;color:var(--ink2);font-size:11.2px;letter-spacing:.03em;
+    padding:7px 8px;border-bottom:1.5px solid var(--line);background:var(--gray);white-space:nowrap;
+  }
+  td{padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tbody tr:hover{background:#FBFAF7}
+  .fid{font-family:ui-monospace,Consolas,monospace;font-size:11.2px;color:var(--ink3)}
+  .fname{font-weight:500}
+  .src{color:var(--ink3);font-size:11.3px}
+  .clickable{cursor:pointer}
+
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .field label{display:block;font-size:11.4px;color:var(--ink3);margin-bottom:3px}
+  .field input,.field select{
+    width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;
+    font-size:12.8px;font-family:inherit;background:#fff;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--blue)}
+
+  .scheme{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:9px;background:#FCFCFA}
+  .scheme .st{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+  .scheme .st b{font-size:13px;font-weight:600}
+  .scheme .st .cr{font-size:11.4px;color:var(--ink3)}
+
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px;margin:4px 0 0}
+  .kpi div{background:var(--gray);border-radius:8px;padding:9px 11px}
+  .kpi .l{font-size:10.8px;color:var(--ink3);letter-spacing:.02em}
+  .kpi .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:1px}
+  .kpi .u{font-size:10.8px;color:var(--ink3);font-weight:400;margin-left:2px}
+
+  .badge{font-size:10.5px;padding:1.5px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .b-par{background:var(--green-bg);color:var(--green)}
+  .b-dom{background:var(--red-bg);color:var(--red)}
+
+  canvas{display:block;width:100%;height:auto}
+  .cvwrap{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px}
+
+  button.act{
+    background:var(--ink);color:#fff;border:none;border-radius:8px;padding:8px 16px;
+    font-size:12.8px;font-family:inherit;cursor:pointer;font-weight:500;
+  }
+  button.act:hover{background:#3A3833}
+  button.act.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  button.act.ghost:hover{background:var(--gray);border-color:#C9C7BF}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+  .note{
+    font-size:12.2px;color:var(--ink2);background:var(--gray);border-radius:8px;
+    padding:10px 13px;margin-top:10px;
+  }
+  .note b{color:var(--ink)}
+  .warn{background:var(--amber-bg);color:#633806;border-left:3px solid var(--amber);border-radius:0 8px 8px 0}
+  .warn b{color:#633806}
+
+  #modal{
+    display:none;position:fixed;inset:0;background:rgba(31,30,28,.42);z-index:100;
+    align-items:center;justify-content:center;padding:20px;
+  }
+  #modal.on{display:flex}
+  .mbox{background:#fff;border-radius:12px;max-width:620px;width:100%;max-height:82vh;overflow:auto;padding:20px 22px}
+  .mbox h4{font-size:14.5px;font-weight:600;margin:0 0 4px}
+  .mbox .close{
+    float:right;background:none;border:none;font-size:18px;color:var(--ink3);
+    cursor:pointer;line-height:1;padding:0 2px;
+  }
+  .mbox table{margin-top:10px}
+  .mbox .kv{display:grid;grid-template-columns:88px 1fr;gap:6px 10px;font-size:12.4px;margin-top:10px}
+  .mbox .kv .k{color:var(--ink3);font-size:11.4px}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.6px;color:var(--ink2);margin-top:8px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+  footer{color:var(--ink3);font-size:11.6px;margin-top:26px;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>路面养护低碳决策工作台</h1>
+  <span class="ver">v1.0 · 单文件 · 无外部依赖</span>
+  <p class="sub">横向裂缝处治 · 因子可溯源 · 强度化比选 · 区间化输出 &nbsp;|&nbsp; 适配「路智巡养」低碳决策模块</p>
+</header>
+
+<div class="declare">
+  <b>模型声明（这三句必须随结果一起出现）：</b>
+  ① 核算方法为排放因子法，边界为「材料生产 + 运输 + 施工」三段，不含使用期与拆除回收；
+  ② 按 T/CHTS 10219-2025 第 3.3.2 条，人员生活与施工机械生产、折旧不计入；
+  ③ 再生材料采用 Cut-off 分配（环境负担归于上一生命周期），故再生料因子显著低于原生材料。
+</div>
+
+<nav id="nav">
+  <button class="on" data-tab="factors">① 因子库</button>
+  <button data-tab="compare">② 方案比选</button>
+  <button data-tab="mc">③ 不确定性与区间</button>
+  <button data-tab="method">④ 方法、假设与来源</button>
+</nav>
+
+<!-- ============ 因子库 ============ -->
+<div class="panel on" id="p-factors">
+  <div class="card">
+    <h3>因子库 <span class="tag t-ok">18 条 · 每条带出处与不确定度</span></h3>
+    <p class="hint">点任意一行查看完整溯源信息（边界、条款、版本、不确定度、分配方法）。「类型」说明这个数是怎么来的：直接引用 / 派生计算 / 代理替代 / 缺口自建。</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:62px">编号</th>
+          <th>名称</th>
+          <th class="num" style="width:96px">数值</th>
+          <th style="width:96px">单位</th>
+          <th style="width:120px">边界</th>
+          <th style="width:112px">类型</th>
+          <th class="num" style="width:70px">不确定度</th>
+        </tr>
+      </thead>
+      <tbody id="ftable"></tbody>
+    </table>
+    <div class="note">
+      <b>为什么有「代理」和「缺口」：</b>灌缝胶（热灌型密封胶）在 GB/T 51366、天工、CPCD、ICE 中均无独立词条，本工具用 SBS 改性沥青保守近似，并在结果里显式标注。这不是偷懒，是行业空白 —— 写进报告反而是加分项。
+    </div>
+  </div>
+</div>
+
+<!-- ============ 方案比选 ============ -->
+<div class="panel" id="p-compare">
+  <div class="card">
+    <h3>候选方案与工程量 <span class="tag t-ok">按 1 延米横向裂缝计</span></h3>
+    <p class="hint">四个方案都可改。改动后结果、帕累托前沿、区间分析全部实时重算。默认值来自你现有方案表 5 与公开文献。</p>
+    <div id="schemes"></div>
+    <div class="acts">
+      <button class="act ghost" id="btnReset">恢复默认</button>
+      <button class="act ghost" id="btnCsv">导出结果 CSV</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>核算结果（三段拆解 + 强度化）</h3>
+    <p class="hint">碳强度 = 总排放 ÷ 寿命延长年数，单位 kgCO₂e/(m·a)。这是全表最重要的一个数 —— 它让「低碳但短命」现形。</p>
+    <table>
+      <thead>
+        <tr>
+          <th>方案</th>
+          <th class="num">材料</th>
+          <th class="num">运输</th>
+          <th class="num">机械</th>
+          <th class="num">合计</th>
+          <th class="num">造价</th>
+          <th class="num">寿命</th>
+          <th class="num">碳强度</th>
+          <th class="num">年均造价</th>
+          <th style="width:96px">帕累托</th>
+        </tr>
+      </thead>
+      <tbody id="rtable"></tbody>
+    </table>
+    <div class="note" id="paretoNote"></div>
+  </div>
+
+  <div class="card">
+    <h3>帕累托前沿（碳强度 × 年均造价 × 寿命）</h3>
+    <p class="hint">横轴越左越好（碳强度低），纵轴越下越好（年均造价低），点越大寿命越长。绿色为前沿点，红色为被支配点。</p>
+    <div class="cvwrap"><canvas id="cvPareto" width="1000" height="460"></canvas></div>
+    <div class="legend">
+      <span><i style="background:#3B6D11"></i>帕累托前沿（不可被全面超越）</span>
+      <span><i style="background:#A32D2D"></i>被支配（存在更优解）</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 不确定性 ============ -->
+<div class="panel" id="p-mc">
+  <div class="card">
+    <h3>蒙特卡洛区间分析 <span class="tag t-der">三角分布 · 1000 次抽样</span></h3>
+    <p class="hint">对材料因子、用量、运距、油耗、寿命按三角分布抽样，把参数不确定性传递到碳强度。输出 P5 / P50 / P95，替代单一「点值」。</p>
+    <div class="acts" style="margin-top:0">
+      <button class="act" id="btnMC">运行 1000 次模拟</button>
+      <span id="mcStatus" style="font-size:12.2px;color:var(--ink3);align-self:center"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>结果分布</h3>
+    <div class="cvwrap"><canvas id="cvHist" width="1000" height="420"></canvas></div>
+    <div class="legend" id="histLegend"></div>
+  </div>
+
+  <div class="card">
+    <h3>区间汇总与两两比较</h3>
+    <table>
+      <thead>
+        <tr><th>方案</th><th class="num">P5</th><th class="num">P50</th><th class="num">P95</th>
+        <th class="num">区间宽度</th><th class="num">相对离散</th></tr>
+      </thead>
+      <tbody id="mctable"></tbody>
+    </table>
+    <div class="note" id="mcCompare"></div>
+  </div>
+</div>
+
+<!-- ============ 方法 ============ -->
+<div class="panel" id="p-method">
+  <div class="card">
+    <h3>一、用了哪些开源组件，用在哪</h3>
+    <p class="hint">原则：只用许可清楚、能直接套用的。凡是「仅可参考」的，只借思路不引代码。</p>
+    <table>
+      <thead><tr><th style="width:132px">组件</th><th style="width:96px">许可</th><th>在本工具里的位置</th><th style="width:96px">引入方式</th></tr></thead>
+      <tbody>
+        <tr><td><b>pymoo</b></td><td>Apache-2.0</td><td>帕累托非支配排序的思想与「目标全最小化」接口约定；本工具 4 个方案用枚举即可，故未直接调用库</td><td>借范式</td></tr>
+        <tr><td><b>SALib</b></td><td>MIT</td><td>敏感性分析的思路；本工具简化为单参数区间抽样，未做 Sobol 分解</td><td>借范式</td></tr>
+        <tr><td><b>Brightway 2.5</b></td><td>BSD-3</td><td>蒙特卡洛传递不确定性的做法（因子分布 → 结果分布 → 百分位）</td><td>借范式</td></tr>
+        <tr><td><b>openLCA</b></td><td>MPL-2.0</td><td>因子记录结构（activity / exchange / method 三层思想 → 本工具的单表 + 溯源字段）</td><td>借结构</td></tr>
+        <tr><td><b>天工 LCA</b></td><td>逐数据集许可</td><td>本土因子来源（本版先用 GB/T 51366 附录值与文献值，天工为下一步替换源）</td><td>数据源</td></tr>
+        <tr><td><b>GB/T 51366-2019</b></td><td>国家标准</td><td>材料因子（附录 D）、运输因子（附录 E）、台班因子（附录 C）</td><td>直接引用</td></tr>
+        <tr><td><b>T/CHTS 10219-2025</b></td><td>团体标准</td><td>核算方法、边界、不计入项、四类因子清单</td><td>直接引用</td></tr>
+      </tbody>
+    </table>
+    <div class="note warn">
+      <b>诚实说明：</b>本工具没有 import 任何第三方库，全部算法手写。原因是单文件离线可用、且 4 个方案的规模不值得上框架。但接口按 pymoo 的「目标函数全部取最小化」约定设计，将来方案数增多时，替换成 <code>pymoo.optimize.minimize(problem, NSGA2())</code> 只需改一处。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>二、计算式（与因子逐项对应）</h3>
+    <table>
+      <thead><tr><th style="width:112px">分项</th><th>公式</th><th style="width:150px">因子来源</th></tr></thead>
+      <tbody>
+        <tr><td>材料生产</td><td>Σ(材料用量 × 材料因子)</td><td>GB/T 51366 附录 D</td></tr>
+        <tr><td>材料运输</td><td>Σ(材料重量 t × 运距 km × 运输因子)</td><td>GB/T 51366 附录 E</td></tr>
+        <tr><td>机械作业</td><td>Σ(油耗 L × 柴油因子) + Σ(台班 × 台班因子)</td><td>附录 A 燃料 / 附录 C 台班</td></tr>
+        <tr><td>碳强度</td><td>总排放 ÷ 寿命延长年数</td><td>本工具定义（强度化）</td></tr>
+        <tr><td>混合料因子</td><td>沥青 5.5% + 矿粉 2.5% + 集料 92% + 拌合台班分摊</td><td>附录 D + 附录 C（派生）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>三、与原模块的差异（七处）</h3>
+    <table>
+      <thead><tr><th style="width:132px">维度</th><th style="width:210px">原模块</th><th>本工具</th></tr></thead>
+      <tbody>
+        <tr><td>系数</td><td>硬编码常数，无出处</td><td>18 条因子，每条带 source / clause / boundary / version / uncertainty，可点开溯源</td></tr>
+        <tr><td>核算对象</td><td>单次处治，一个病害一个工艺</td><td>一个病害对应 4 个候选工艺，横向可比</td></tr>
+        <tr><td>输出</td><td>点值（12.6 kg）</td><td>点值 + P5/P50/P95 区间 + 分布图</td></tr>
+        <tr><td>指标</td><td>总量 kgCO₂e</td><td>强度 kgCO₂e/(m·a)，寿命进分母</td></tr>
+        <tr><td>决策</td><td>无（只算不比）</td><td>帕累托非支配筛选 + 年均造价双轴</td></tr>
+        <tr><td>运输</td><td>单一货运因子</td><td>按车型取值（2/8/18/30 t），可调运距，旧料外运单列</td></tr>
+        <tr><td>声明</td><td>无</td><td>模型声明三条（边界/不计入/分配方法）随结果常驻</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>四、已知局限（不隐藏）</h3>
+    <table>
+      <tbody>
+        <tr><td style="width:170px"><b>灌缝胶因子</b></td><td>用 SBS 改性沥青 295.91 代理，偏保守。真实值可能低 10%~25%（聚合物含量不同），已计入 ±20% 不确定度。</td></tr>
+        <tr><td><b>寿命延长年数</b></td><td>2.5 / 4 / 6 / 2 年为文献与规范经验值，不是实测。它进分母，误差会被放大，故给 ±25% 区间。</td></tr>
+        <tr><td><b>模型形式</b></td><td>未含使用期（行车）排放、未含旧料再生处理、未含机械折旧。这是模型形式不确定性的主要来源，比参数不确定性更大。</td></tr>
+        <tr><td><b>单病害尺度</b></td><td>不做路网级排产与预算约束。那是另一个量级的问题，需路网衰变模型。</td></tr>
+        <tr><td><b>造价</b></td><td>为区间中值估计，未含交通管制、安全设施、税费。仅用于相对比较，不作结算依据。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  数据来源：GB/T 51366-2019 · T/CHTS 10219-2025 · 天津市 TJG/T B0403.2-2026 ·《沥青路面预防养护工程的碳排放分析》<br>
+  本工具为教学与方案比选原型，不用于碳交易、碳认证或工程结算
+</footer>
+
+</div>
+
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+/* =========================================================
+   1. 因子库（每条都可溯源）
+   type: direct 直接引用 / derived 派生 / proxy 代理 / gap 缺口自建
+   ========================================================= */
+var FACTORS = [
+  {id:"MAT-ASPH-001", name:"SBS 改性沥青", value:295.91, unit:"kgCO₂e/t",
+   boundary:"摇篮到大门 A1–A3", region:"中国", source:"GB/T 51366-2019 附录 D 表 D.0.1",
+   version:"v1.0 / 2026-12", unc:0.15, type:"direct", alloc:"—",
+   note:"本模块权重最大的材料因子，被国内多篇养护碳核算论文直接采用。"},
+
+  {id:"MAT-ASPH-002", name:"乳化沥青", value:183.542, unit:"kgCO₂e/t",
+   boundary:"摇篮到大门 A1–A3", region:"中国", source:"GB/T 51366-2019 附录 D",
+   version:"v1.0 / 2026-12", unc:0.18, type:"direct", alloc:"—",
+   note:"微表处、冷补料常用。数值低于改性沥青，因为不含大量聚合物改性剂。"},
+
+  {id:"MAT-SEAL-001", name:"灌缝胶（热灌型密封胶）", value:295.91, unit:"kgCO₂e/t",
+   boundary:"摇篮到大门 A1–A3（代理）", region:"中国", source:"代理：GB/T 51366-2019 附录 D SBS 改性沥青",
+   version:"v1.0-proxy / 2026-12", unc:0.20, type:"proxy", alloc:"—",
+   note:"行业空白：GB/T 51366、天工、CPCD、ICE 均无热灌缝密封胶独立词条。用 SBS 改性沥青保守近似（密封胶聚合物含量更高，故实际值可能低 10%~25%）。引用时必须声明替代关系。"},
+
+  {id:"MAT-COLD-001", name:"冷补料（乳化沥青基）", value:183.542, unit:"kgCO₂e/t",
+   boundary:"摇篮到大门 A1–A3（代理）", region:"中国", source:"代理：GB/T 51366-2019 附录 D 乳化沥青",
+   version:"v1.0-proxy / 2026-12", unc:0.25, type:"proxy", alloc:"—",
+   note:"冷补料配方差异极大（溶剂型/乳化型），用乳化沥青代理属粗略近似，不确定度给到 ±25%。"},
+
+  {id:"MAT-MIX-001", name:"沥青混合料 AC-13（派生）", value:38.07, unit:"kgCO₂e/t",
+   boundary:"摇篮到成品混合料（含拌合）", region:"中国", source:"本工具派生：沥青 5.5% + 矿粉 2.5% + 集料 92% + 拌合分摊",
+   version:"v1.0 / 2026-12", unc:0.18, type:"derived", alloc:"—",
+   note:"拆解：沥青 16.28 + 矿粉 0.18 + 集料 3.56 + 拌合 18.05 = 38.07 kgCO₂e/t。拌合分摊 = 17325.88 kg/台班 ÷ 960 t/台班。"},
+
+  {id:"MAT-RAP-001", name:"RAP 再生骨料", value:0.52, unit:"kgCO₂e/t",
+   boundary:"摇篮到大门（Cut-off 分配）", region:"中国", source:"《沥青路面预防养护工程的碳排放分析》表 1",
+   version:"v1.0 / 2026-12", unc:0.30, type:"direct", alloc:"Cut-off",
+   note:"这个数之所以极低，是因为 Cut-off 把旧料上游负担归给上一生命周期，不是它真的不排碳。换 50/50 分配会显著升高。必须在报告中声明分配方法。"},
+
+  {id:"MAT-AGG-001", name:"碎石集料", value:3.87, unit:"kgCO₂e/t",
+   boundary:"摇篮到大门 A1–A3", region:"中国", source:"GB/T 51366-2019 附录 D",
+   version:"v1.0 / 2026-12", unc:0.20, type:"direct", alloc:"—",
+   note:"单值极低但用量大（占混合料 92%），不能因为数小就省掉。"},
+
+  {id:"MAT-FIL-001", name:"矿粉", value:7.36, unit:"kgCO₂e/t",
+   boundary:"摇篮到大门 A1–A3", region:"中国", source:"GB/T 51366-2019 附录 D",
+   version:"v1.0 / 2026-12", unc:0.20, type:"direct", alloc:"—"},
+
+  {id:"ENE-DSL-001", name:"柴油", value:2.6424, unit:"kgCO₂e/L",
+   boundary:"燃烧（直接排放）", region:"中国", source:"GB/T 51366-2019 附录 A：3.1451 tCO₂/t × 0.84 kg/L",
+   version:"v1.0 / 2026-12", unc:0.05, type:"derived", alloc:"—",
+   note:"低位热值 43.33 GJ/t × 单位热值含碳量 20.2 tC/TJ × 氧化率 98% × 44/12 = 3.1451 tCO₂/t；密度 0.84 kg/L 出自交通运输部标准征求意见稿。忘记乘密度是常见 bug（偏大 19%）。"},
+
+  {id:"TRA-8T-001", name:"中型柴油货车（载重 8 t）", value:0.179, unit:"kgCO₂e/(t·km)",
+   boundary:"车辆运行（含上游）", region:"中国", source:"GB/T 51366-2019 附录 E 表 E.0.1",
+   version:"v1.0 / 2026-12", unc:0.15, type:"direct", alloc:"—",
+   note:"县乡道路养护最常用的车型，本工具默认值。"},
+
+  {id:"TRA-18T-001", name:"重型柴油货车（载重 18 t）", value:0.129, unit:"kgCO₂e/(t·km)",
+   boundary:"车辆运行（含上游）", region:"中国", source:"GB/T 51366-2019 附录 E 表 E.0.1",
+   version:"v1.0 / 2026-12", unc:0.15, type:"direct", alloc:"—"},
+
+  {id:"TRA-30T-001", name:"重型柴油货车（载重 30 t）", value:0.078, unit:"kgCO₂e/(t·km)",
+   boundary:"车辆运行（含上游）", region:"中国", source:"GB/T 51366-2019 附录 E 表 E.0.1",
+   version:"v1.0 / 2026-12", unc:0.15, type:"direct", alloc:"—"},
+
+  {id:"TRA-2T-001", name:"轻型柴油货车（载重 2 t）", value:0.286, unit:"kgCO₂e/(t·km)",
+   boundary:"车辆运行（含上游）", region:"中国", source:"GB/T 51366-2019 附录 E 表 E.0.1",
+   version:"v1.0 / 2026-12", unc:0.20, type:"direct", alloc:"—"},
+
+  {id:"MAC-RLR-001", name:"钢轮振动压路机", value:252.1, unit:"kgCO₂e/台班",
+   boundary:"台班能耗", region:"中国", source:"《沥青路面预防养护工程的碳排放分析》表 2",
+   version:"v1.0 / 2026-12", unc:0.20, type:"direct", alloc:"—",
+   note:"台班 = 8 小时。台班因子与台班油耗是两套数，不可重复计算。"},
+
+  {id:"MAC-DMP-001", name:"5 t 以内自卸汽车", value:126.15, unit:"kgCO₂e/台班",
+   boundary:"台班能耗", region:"中国", source:"《沥青路面预防养护工程的碳排放分析》表 2",
+   version:"v1.0 / 2026-12", unc:0.20, type:"direct", alloc:"—"},
+
+  {id:"MAC-MIX-120", name:"120 t/h 沥青拌合设备", value:17325.88, unit:"kgCO₂e/台班",
+   boundary:"台班能耗（含加热燃料）", region:"中国", source:"《沥青路面预防养护工程的碳排放分析》表 2",
+   version:"v1.0 / 2026-12", unc:0.18, type:"direct", alloc:"—",
+   note:"万级量级，因为要烧燃料加热骨料。台班产量 120 t/h × 8 h = 960 t，分摊 18.05 kg/t。"},
+
+  {id:"MAC-PAV-001", name:"自动找平摊铺机（4.5 m 以内）", value:131.23, unit:"kgCO₂e/台班",
+   boundary:"台班能耗", region:"中国", source:"《沥青路面预防养护工程的碳排放分析》表 2",
+   version:"v1.0 / 2026-12", unc:0.20, type:"direct", alloc:"—"},
+
+  {id:"MAC-SLUR-001", name:"微表处摊铺车", value:99.84, unit:"kgCO₂e/台班",
+   boundary:"台班能耗", region:"中国", source:"《沥青路面预防养护工程的碳排放分析》表 2",
+   version:"v1.0 / 2026-12", unc:0.22, type:"direct", alloc:"—"}
+];
+
+var FMAP = {};
+FACTORS.forEach(function(f){ FMAP[f.id] = f; });
+
+/* =========================================================
+   2. 方案定义
+   materials: [{fid, qty}]  qty 单位随因子：t 或 kg（factor.value 的单位已折算到 kgCO2e/单位）
+   fuel:      [{name, lph, hours}]   油耗法
+   shift:     [{fid, n}]             台班法
+   trans:     [{fid, ton, km}]       运输
+   ========================================================= */
+var DEFAULT_SCHEMES = [
+  {
+    key:"A", name:"不开槽灌缝", criteria:"缝宽 < 3 mm",
+    life:2.5, cost:8,
+    materials:[{fid:"MAT-SEAL-001", qty:0.4, unit:"kg"}],
+    fuel:[{name:"灌缝机", lph:6, hours:0.002}, {name:"吹风机", lph:2, hours:0.002}],
+    shift:[],
+    trans:[{fid:"TRA-8T-001", ton:0.0004, km:30, label:"灌缝胶进场"}]
+  },
+  {
+    key:"B", name:"开槽灌缝", criteria:"缝宽 ≥ 3 mm",
+    life:4, cost:18,
+    materials:[{fid:"MAT-SEAL-001", qty:1.0, unit:"kg"}],
+    fuel:[{name:"开槽机", lph:3, hours:0.003}, {name:"灌缝机", lph:6, hours:0.002}, {name:"吹风机", lph:2, hours:0.003}],
+    shift:[],
+    trans:[{fid:"TRA-8T-001", ton:0.001, km:30, label:"灌缝胶进场"}]
+  },
+  {
+    key:"C", name:"局部挖补", criteria:"缝宽大、伴随网裂",
+    life:6, cost:120,
+    materials:[{fid:"MAT-MIX-001", qty:0.0864, unit:"t"}],
+    fuel:[{name:"切割机", lph:2.5, hours:0.05}, {name:"风镐", lph:2, hours:0.1}],
+    shift:[{fid:"MAC-RLR-001", n:0.01}],
+    trans:[{fid:"TRA-8T-001", ton:0.0864, km:30, label:"混合料进场"},
+           {fid:"TRA-8T-001", ton:0.0864, km:20, label:"旧料外运"}]
+  },
+  {
+    key:"D", name:"冷补（应急）", criteria:"任意缝宽，应急通行",
+    life:2, cost:25,
+    materials:[{fid:"MAT-COLD-001", qty:2.0, unit:"kg"}],
+    fuel:[{name:"人工+小型工具", lph:1, hours:0.004}],
+    shift:[{fid:"MAC-DMP-001", n:0.001}],
+    trans:[{fid:"TRA-8T-001", ton:0.002, km:30, label:"冷补料进场"}]
+  }
+];
+
+/* =========================================================
+   3. 计算内核（纯函数，可独立测试）
+   ========================================================= */
+var Calc = {
+  material: function(s){
+    var sum = 0, rows = [];
+    s.materials.forEach(function(m){
+      var f = FMAP[m.fid];
+      // 统一口径：qty 为 kg 时，因子 kgCO2e/t 需 /1000；qty 为 t 时直接乘
+      var e = (m.unit === "kg") ? m.qty / 1000 * f.value : m.qty * f.value;
+      sum += e;
+      rows.push({name:f.name, qty:m.qty, unit:m.unit, ef:f.value, e:e, fid:f.id});
+    });
+    return {total:sum, rows:rows};
+  },
+
+  transport: function(s){
+    var sum = 0, rows = [];
+    s.trans.forEach(function(t){
+      var f = FMAP[t.fid];
+      var e = t.ton * t.km * f.value;
+      sum += e;
+      rows.push({label:t.label || f.name, ton:t.ton, km:t.km, ef:f.value, e:e, fid:f.id});
+    });
+    return {total:sum, rows:rows};
+  },
+
+  machine: function(s){
+    var sum = 0, rows = [];
+    (s.fuel || []).forEach(function(m){
+      var diesel = FMAP["ENE-DSL-001"].value;
+      var e = m.lph * m.hours * diesel;
+      sum += e;
+      rows.push({name:m.name, mode:"油耗", detail:m.lph + " L/h × " + m.hours + " h × " + diesel + " = " + e.toFixed(4) + " kg", e:e});
+    });
+    (s.shift || []).forEach(function(m){
+      var f = FMAP[m.fid];
+      var e = m.n * f.value;
+      sum += e;
+      rows.push({name:f.name, mode:"台班", detail:m.n + " 台班 × " + f.value + " = " + e.toFixed(3) + " kg", e:e});
+    });
+    return {total:sum, rows:rows};
+  },
+
+  compute: function(s){
+    var m = this.material(s), t = this.transport(s), c = this.machine(s);
+    var total = m.total + t.total + c.total;
+    var intensity = s.life > 0 ? total / s.life : Infinity;
+    var annualCost = s.life > 0 ? s.cost / s.life : Infinity;
+    return {
+      key:s.key, name:s.name, criteria:s.criteria, life:s.life, cost:s.cost,
+      mat:m.total, tra:t.total, mac:c.total, total:total,
+      intensity:intensity, annualCost:annualCost,
+      detail:{mat:m.rows, tra:t.rows, mac:c.rows}
+    };
+  },
+
+  /* 非支配筛选：三目标全取最小化（寿命取负） */
+  pareto: function(list){
+    return list.map(function(a){
+      var dominated = false;
+      list.forEach(function(b){
+        if (b === a) return;
+        var betterOrEqual =
+          b.intensity <= a.intensity &&
+          b.annualCost <= a.annualCost &&
+          (-b.life) <= (-a.life);
+        var strictlyBetter =
+          b.intensity < a.intensity ||
+          b.annualCost < a.annualCost ||
+          b.life > a.life;
+        if (betterOrEqual && strictlyBetter) dominated = true;
+      });
+      return {key:a.key, dominated:dominated};
+    });
+  },
+
+  /* 三角分布抽样 */
+  tri: function(lo, mode, hi){
+    var u = Math.random();
+    var c = (mode - lo) / (hi - lo);
+    if (u < c) return lo + Math.sqrt(u * (hi - lo) * (mode - lo));
+    return hi - Math.sqrt((1 - u) * (hi - lo) * (hi - mode));
+  },
+
+  /* 单个方案的一次随机实现 */
+  sample: function(s){
+    var mSum = 0;
+    s.materials.forEach(function(m){
+      var f = FMAP[m.fid];
+      var ef = this.tri(f.value * (1 - f.unc), f.value, f.value * (1 + f.unc * 1.3));
+      var qty = this.tri(m.qty * 0.8, m.qty, m.qty * 1.2);
+      mSum += (m.unit === "kg") ? qty / 1000 * ef : qty * ef;
+    }.bind(this));
+    var tSum = 0;
+    s.trans.forEach(function(t){
+      var f = FMAP[t.fid];
+      var ef = this.tri(f.value * 0.85, f.value, f.value * 1.2);
+      var km = this.tri(t.km * 0.6, t.km, t.km * 1.5);
+      tSum += t.ton * km * ef;
+    }.bind(this));
+    var cSum = 0;
+    (s.fuel || []).forEach(function(m){
+      var d = this.tri(2.5, 2.6424, 2.75);
+      cSum += m.lph * m.hours * d;
+    }.bind(this));
+    (s.shift || []).forEach(function(m){
+      var f = FMAP[m.fid];
+      cSum += m.n * this.tri(f.value * 0.8, f.value, f.value * 1.25);
+    }.bind(this));
+    var life = this.tri(s.life * 0.75, s.life, s.life * 1.25);
+    return (mSum + tSum + cSum) / life;
+  },
+
+  monteCarlo: function(s, n){
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(this.sample(s));
+    out.sort(function(a,b){ return a - b; });
+    return out;
+  },
+
+  pct: function(sorted, p){
+    if (!sorted.length) return 0;
+    var idx = (sorted.length - 1) * p;
+    var lo = Math.floor(idx), hi = Math.ceil(idx);
+    if (lo === hi) return sorted[lo];
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+  }
+};
+
+/* =========================================================
+   4. 状态
+   ========================================================= */
+var state = {
+  schemes: JSON.parse(JSON.stringify(DEFAULT_SCHEMES)),
+  results: [],
+  pareto: [],
+  mc: null
+};
+
+/* =========================================================
+   5. UI
+   ========================================================= */
+function el(id){ return document.getElementById(id); }
+function fmt(v, d){ return Number(v).toFixed(d === undefined ? 3 : d); }
+
+function typeTag(t){
+  var map = {direct:["t-ok","直接引用"], derived:["t-der","派生计算"], proxy:["t-proxy","代理替代"], gap:["t-gap","缺口自建"]};
+  var m = map[t] || map.direct;
+  return '<span class="tag ' + m[0] + '">' + m[1] + '</span>';
+}
+
+function renderFactors(){
+  var h = "";
+  FACTORS.forEach(function(f){
+    h += '<tr class="clickable" data-fid="' + f.id + '">'
+      + '<td class="fid">' + f.id + '</td>'
+      + '<td class="fname">' + f.name + '</td>'
+      + '<td class="num">' + f.value.toLocaleString('zh-CN', {maximumFractionDigits:4}) + '</td>'
+      + '<td>' + f.unit + '</td>'
+      + '<td class="src">' + f.boundary + '</td>'
+      + '<td>' + typeTag(f.type) + '</td>'
+      + '<td class="num">±' + Math.round(f.unc * 100) + '%</td>'
+      + '</tr>';
+  });
+  el('ftable').innerHTML = h;
+}
+
+function showFactor(fid){
+  var f = FMAP[fid];
+  if (!f) return;
+  var h = '<button class="close" id="mclose">×</button>'
+    + '<h4>' + f.name + '</h4>'
+    + '<div style="color:#8A8880;font-size:11.5px;font-family:ui-monospace,Consolas,monospace">' + f.id + '</div>'
+    + '<div class="kv">'
+    + '<div class="k">数值</div><div><b>' + f.value + '</b> ' + f.unit + '</div>'
+    + '<div class="k">边界</div><div>' + f.boundary + '</div>'
+    + '<div class="k">地域</div><div>' + (f.region || "—") + '</div>'
+    + '<div class="k">来源</div><div>' + f.source + '</div>'
+    + '<div class="k">版本</div><div>' + f.version + '</div>'
+    + '<div class="k">不确定度</div><div>±' + Math.round(f.unc * 100) + '%（三角分布，用于蒙特卡洛）</div>'
+    + '<div class="k">分配方法</div><div>' + (f.alloc || "—") + '</div>'
+    + '<div class="k">类型</div><div>' + typeTag(f.type) + '</div>'
+    + '</div>'
+    + (f.note ? '<div class="note" style="margin-top:12px">' + f.note + '</div>' : '');
+  el('mbox').innerHTML = h;
+  el('modal').classList.add('on');
+  el('mclose').onclick = closeModal;
+}
+
+function closeModal(){ el('modal').classList.remove('on'); }
+
+function renderSchemes(){
+  var h = "";
+  state.schemes.forEach(function(s, i){
+    var m = s.materials[0];
+    var f = FMAP[m.fid];
+    h += '<div class="scheme" data-i="' + i + '">'
+      + '<div class="st"><b>' + s.key + ' · ' + s.name + '</b>'
+      + '<span class="cr">' + s.criteria + '</span></div>'
+      + '<div class="row">'
+      + '<div class="field"><label>主材</label><input value="' + f.name + '" disabled></div>'
+      + '<div class="field"><label>主材用量 (' + m.unit + '/m)</label>'
+      + '<input type="number" step="0.1" data-i="' + i + '" data-k="qty" value="' + m.qty + '"></div>'
+      + '<div class="field"><label>造价 (元/m)</label>'
+      + '<input type="number" step="1" data-i="' + i + '" data-k="cost" value="' + s.cost + '"></div>'
+      + '<div class="field"><label>寿命延长 (年)</label>'
+      + '<input type="number" step="0.5" data-i="' + i + '" data-k="life" value="' + s.life + '"></div>'
+      + '<div class="field"><label>运输距离 (km)</label>'
+      + '<input type="number" step="5" data-i="' + i + '" data-k="km" value="' + s.trans[0].km + '"></div>'
+      + '</div></div>';
+  });
+  el('schemes').innerHTML = h;
+}
+
+function renderResults(){
+  var h = "";
+  var pmap = {};
+  state.pareto.forEach(function(p){ pmap[p.key] = p.dominated; });
+  state.results.forEach(function(r){
+    var dom = pmap[r.key];
+    h += '<tr>'
+      + '<td><b>' + r.key + '</b> ' + r.name + '</td>'
+      + '<td class="num">' + fmt(r.mat) + '</td>'
+      + '<td class="num">' + fmt(r.tra) + '</td>'
+      + '<td class="num">' + fmt(r.mac) + '</td>'
+      + '<td class="num"><b>' + fmt(r.total) + '</b></td>'
+      + '<td class="num">' + r.cost + '</td>'
+      + '<td class="num">' + r.life + '</td>'
+      + '<td class="num"><b>' + fmt(r.intensity, 4) + '</b></td>'
+      + '<td class="num">' + fmt(r.annualCost, 2) + '</td>'
+      + '<td>' + (dom ? '<span class="badge b-dom">被支配</span>' : '<span class="badge b-par">前沿</span>') + '</td>'
+      + '</tr>';
+  });
+  el('rtable').innerHTML = h;
+
+  var front = state.results.filter(function(r){ return !pmap[r.key]; });
+  var domed = state.results.filter(function(r){ return pmap[r.key]; });
+  var msg = '<b>帕累托前沿上有 ' + front.length + ' 个方案：</b>' +
+    front.map(function(r){ return r.name + '（' + fmt(r.intensity,4) + ' kgCO₂e/(m·a)，' + fmt(r.annualCost,2) + ' 元/(m·a)）'; }).join('；') + '。';
+  if (domed.length){
+    msg += '<br><b>被支配：</b>' + domed.map(function(r){ return r.name; }).join('、') +
+      ' —— 存在另一个方案在碳强度、年均造价、寿命三项上都不差且至少一项更好，因此不应推荐。';
+  }
+  el('paretoNote').innerHTML = msg;
+}
+
+/* ---------- 帕累托散点图 ---------- */
+function drawPareto(){
+  var cv = el('cvPareto');
+  var dpr = window.devicePixelRatio || 1;
+  var W = 1000, H = 460;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = '100%'; cv.style.height = 'auto';
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  var pad = {l: 74, r: 28, t: 24, b: 56};
+  var xs = state.results.map(function(r){ return r.intensity; });
+  var ys = state.results.map(function(r){ return r.annualCost; });
+  var x0 = 0, x1 = Math.max.apply(null, xs) * 1.15;
+  var y0 = 0, y1 = Math.max.apply(null, ys) * 1.15;
+  if (x1 === 0) x1 = 1; if (y1 === 0) y1 = 1;
+
+  function X(v){ return pad.l + (v - x0) / (x1 - x0) * (W - pad.l - pad.r); }
+  function Y(v){ return H - pad.b - (v - y0) / (y1 - y0) * (H - pad.t - pad.b); }
+
+  // grid
+  ctx.strokeStyle = '#EDEBE4'; ctx.lineWidth = 1;
+  ctx.fillStyle = '#8A8880'; ctx.font = '11px -apple-system,"Microsoft YaHei",sans-serif';
+  for (var i = 0; i <= 5; i++){
+    var xv = x0 + (x1 - x0) * i / 5;
+    ctx.beginPath(); ctx.moveTo(X(xv), pad.t); ctx.lineTo(X(xv), H - pad.b); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(xv.toFixed(2), X(xv), H - pad.b + 18);
+    var yv = y0 + (y1 - y0) * i / 5;
+    ctx.beginPath(); ctx.moveTo(pad.l, Y(yv)); ctx.lineTo(W - pad.r, Y(yv)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(yv.toFixed(1), pad.l - 10, Y(yv) + 4);
+  }
+  // axes
+  ctx.strokeStyle = '#C9C7BF';
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+  ctx.fillStyle = '#5F5E5A'; ctx.textAlign = 'center'; ctx.font = '12px -apple-system,"Microsoft YaHei",sans-serif';
+  ctx.fillText('碳强度  kgCO₂e/(m·a)  → 越左越好', (pad.l + W - pad.r) / 2, H - 12);
+  ctx.save(); ctx.translate(18, (pad.t + H - pad.b) / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText('年均造价  元/(m·a)  → 越下越好', 0, 0); ctx.restore();
+
+  // points
+  var pmap = {};
+  state.pareto.forEach(function(p){ pmap[p.key] = p.dominated; });
+  state.results.forEach(function(r){
+    var cx = X(r.intensity), cy = Y(r.annualCost);
+    var rad = 8 + (r.life - 1.5) * 2.2;
+    var dom = pmap[r.key];
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.fillStyle = dom ? 'rgba(163,45,45,.14)' : 'rgba(59,109,17,.16)';
+    ctx.fill();
+    ctx.strokeStyle = dom ? '#A32D2D' : '#3B6D11';
+    ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = dom ? '#A32D2D' : '#3B6D11';
+    ctx.font = '600 12px -apple-system,"Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(r.key + ' ' + r.name, cx, cy - rad - 8);
+    ctx.fillStyle = '#5F5E5A';
+    ctx.font = '11px -apple-system,"Microsoft YaHei",sans-serif';
+    ctx.fillText(fmt(r.intensity, 3), cx, cy + rad + 15);
+  });
+}
+
+/* ---------- 蒙特卡洛 ---------- */
+var MC_COLORS = ['#185FA5', '#3B6D11', '#854F0B', '#A32D2D'];
+
+function runMC(){
+  var n = 1000;
+  var res = [];
+  state.schemes.forEach(function(s){
+    var sorted = Calc.monteCarlo(s, n);
+    res.push({
+      key: s.key, name: s.name,
+      sorted: sorted,
+      p5: Calc.pct(sorted, 0.05),
+      p50: Calc.pct(sorted, 0.5),
+      p95: Calc.pct(sorted, 0.95),
+      mean: sorted.reduce(function(a,b){ return a + b; }, 0) / sorted.length
+    });
+  });
+  state.mc = res;
+  el('mcStatus').textContent = '已完成 · ' + new Date().toLocaleTimeString('zh-CN') + ' · 每方案 ' + n + ' 次';
+
+  // 汇总表
+  var h = "";
+  res.forEach(function(r){
+    var w = r.p95 - r.p5;
+    h += '<tr><td><b>' + r.key + '</b> ' + r.name + '</td>'
+      + '<td class="num">' + fmt(r.p5, 4) + '</td>'
+      + '<td class="num"><b>' + fmt(r.p50, 4) + '</b></td>'
+      + '<td class="num">' + fmt(r.p95, 4) + '</td>'
+      + '<td class="num">' + fmt(w, 4) + '</td>'
+      + '<td class="num">±' + Math.round(w / 2 / r.p50 * 100) + '%</td></tr>';
+  });
+  el('mctable').innerHTML = h;
+
+  // 两两比较
+  var lines = [];
+  for (var i = 0; i < res.length; i++){
+    for (var j = i + 1; j < res.length; j++){
+      var a = res[i], b = res[j];
+      var overlap = !(a.p95 < b.p5 || b.p95 < a.p5);
+      var diff = (b.p50 - a.p50) / a.p50 * 100;
+      lines.push('<b>' + a.key + '</b> vs <b>' + b.key + '</b>：中位差 ' + (diff > 0 ? '+' : '') + diff.toFixed(1) + '%，' +
+        (overlap
+          ? '<span style="color:#A32D2D">区间重叠 —— 差异在不确定性范围内，尚不能判定谁更低碳</span>'
+          : '<span style="color:#3B6D11">区间不重叠 —— 可判定差异显著</span>'));
+    }
+  }
+  el('mcCompare').innerHTML = lines.join('<br>');
+
+  drawHist(res);
+}
+
+function drawHist(res){
+  var cv = el('cvHist');
+  var dpr = window.devicePixelRatio || 1;
+  var W = 1000, H = 420;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = '100%'; cv.style.height = 'auto';
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  var all = [];
+  res.forEach(function(r){ all = all.concat(r.sorted); });
+  var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  var bins = 40;
+  var step = (hi - lo) / bins || 1;
+
+  var pad = {l: 62, r: 24, t: 20, b: 48};
+  function X(v){ return pad.l + (v - lo) / (hi - lo) * (W - pad.l - pad.r); }
+  function Y(f){ return H - pad.b - f * (H - pad.t - pad.b); }
+
+  // 计算每条曲线的密度
+  var curves = res.map(function(r, i){
+    var counts = new Array(bins).fill(0);
+    r.sorted.forEach(function(v){
+      var k = Math.min(bins - 1, Math.max(0, Math.floor((v - lo) / step)));
+      counts[k]++;
+    });
+    var maxC = Math.max.apply(null, counts) || 1;
+    return {counts: counts.map(function(c){ return c / maxC; }), color: MC_COLORS[i % 4], name: r.key + ' ' + r.name};
+  });
+
+  ctx.strokeStyle = '#EDEBE4';
+  for (var i = 0; i <= 4; i++){
+    var yy = pad.t + (H - pad.t - pad.b) * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+  }
+  ctx.strokeStyle = '#C9C7BF';
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+  // 曲线
+  curves.forEach(function(c){
+    ctx.beginPath();
+    ctx.strokeStyle = c.color; ctx.lineWidth = 1.8;
+    for (var k = 0; k < bins; k++){
+      var x = X(lo + (k + 0.5) * step);
+      var y = Y(c.counts[k]);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  });
+
+  // 轴标签
+  ctx.fillStyle = '#8A8880'; ctx.font = '11px -apple-system,"Microsoft YaHei",sans-serif'; ctx.textAlign = 'center';
+  for (var t = 0; t <= 5; t++){
+    var v = lo + (hi - lo) * t / 5;
+    ctx.fillText(v.toFixed(3), X(v), H - pad.b + 18);
+  }
+  ctx.fillStyle = '#5F5E5A'; ctx.font = '12px -apple-system,"Microsoft YaHei",sans-serif';
+  ctx.fillText('碳强度  kgCO₂e/(m·a)  ·  归一化频次', (pad.l + W - pad.r) / 2, H - 10);
+
+  el('histLegend').innerHTML = curves.map(function(c, i){
+    return '<span><i style="background:' + c.color + '"></i>' + c.name + '</span>';
+  }).join('');
+}
+
+/* ---------- 交互 ---------- */
+function recalc(){
+  state.results = state.schemes.map(function(s){ return Calc.compute(s); });
+  state.pareto = Calc.pareto(state.results);
+  renderResults();
+  drawPareto();
+}
+
+el('schemes').addEventListener('input', function(e){
+  var t = e.target;
+  if (!t.dataset || t.dataset.k === undefined) return;
+  var i = Number(t.dataset.i), k = t.dataset.k;
+  var v = parseFloat(t.value);
+  if (isNaN(v) || v < 0) return;
+  var s = state.schemes[i];
+  if (k === 'qty') s.materials[0].qty = v;
+  if (k === 'cost') s.cost = v;
+  if (k === 'life') s.life = v > 0 ? v : 0.1;
+  if (k === 'km') s.trans.forEach(function(tr, idx){
+    // 主材进场距离联动，旧料外运保持比例
+    if (idx === 0) tr.km = v;
+    else tr.km = Math.max(1, Math.round(v * 0.67));
+  });
+  recalc();
+});
+
+el('ftable').addEventListener('click', function(e){
+  var tr = e.target.closest('tr[data-fid]');
+  if (tr) showFactor(tr.dataset.fid);
+});
+
+el('modal').addEventListener('click', function(e){
+  if (e.target === el('modal')) closeModal();
+});
+
+el('btnReset').onclick = function(){
+  state.schemes = JSON.parse(JSON.stringify(DEFAULT_SCHEMES));
+  renderSchemes(); recalc();
+  el('mcStatus').textContent = '';
+  state.mc = null;
+  el('mctable').innerHTML = '';
+  el('mcCompare').innerHTML = '';
+  el('histLegend').innerHTML = '';
+  var cv = el('cvHist'); var c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+};
+
+el('btnMC').onclick = runMC;
+
+el('btnCsv').onclick = function(){
+  var head = '方案,材料kg,运输kg,机械kg,合计kg,造价元,寿命年,碳强度kgCO2e/(m·a),年均造价元/(m·a),帕累托\n';
+  var pmap = {};
+  state.pareto.forEach(function(p){ pmap[p.key] = p.dominated; });
+  var body = state.results.map(function(r){
+    return [r.key + ' ' + r.name, fmt(r.mat), fmt(r.tra), fmt(r.mac), fmt(r.total),
+      r.cost, r.life, fmt(r.intensity, 4), fmt(r.annualCost, 2),
+      pmap[r.key] ? '被支配' : '前沿'].join(',');
+  }).join('\n');
+  var blob = new Blob(['\ufeff' + head + body], {type: 'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '养护方案比选结果.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+document.getElementById('nav').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-tab]');
+  if (!b) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  ['factors','compare','mc','method'].forEach(function(k){
+    el('p-' + k).classList.toggle('on', k === b.dataset.tab);
+  });
+  if (b.dataset.tab === 'compare') drawPareto();
+  if (b.dataset.tab === 'mc' && state.mc) drawHist(state.mc);
+});
+
+/* init */
+renderFactors();
+renderSchemes();
+recalc();
+
+if (typeof module !== 'undefined' && module.exports){
+  module.exports = {Calc:Calc, SCHEMES:DEFAULT_SCHEMES, FACTORS:FACTORS, FMAP:FMAP};
+}
+</script>
+</body>
+</html>

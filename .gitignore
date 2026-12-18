@@ -7,4 +7,8 @@ vite-dev.out.log
 vite-dev.err.log
 server/uploads/
 
+# 低碳决策后端运行期数据（删掉即恢复出厂：18 因子 / 4 方案）
+low-carbon/backend/server/data/
+low-carbon/backend/dist/
+
 

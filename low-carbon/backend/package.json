@@ -1,0 +1,17 @@
+{
+  "name": "road-lowcarbon-decision-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "路面养护低碳决策工作台 · 后端：因子库、方案库、碳强度比选、帕累托筛选、蒙特卡洛区间。零第三方依赖。",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "start": "node server/main.ts",
+    "test": "node --test server/test/*.test.ts",
+    "verify": "node scripts/verify.mjs",
+    "check": "node scripts/check-env.mjs",
+    "package": "node scripts/make-package.mjs"
+  }
+}
