@@ -283,7 +283,7 @@ onMounted(async () => {
 
       <div class="action-dock">
         <div class="dock-note">
-          <Waypoints :size="15" color="#0E7490" />
+          <Waypoints :size="15" color="#22D3EE" />
           复核状态将同步到量化评估与报告
         </div>
         <el-button :loading="rerunning" @click="rerunCurrent"><RotateCw :size="15" /> 重跑当前图</el-button>
@@ -311,7 +311,7 @@ onMounted(async () => {
 }
 
 .status-note {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 13px;
 }
 
@@ -336,15 +336,15 @@ onMounted(async () => {
 
 .quality-chip {
   font-size: 12px;
-  color: #16A34A;
-  background: #F0FDF4;
+  color: #34D399;
+  background: rgba(99, 184, 155, 0.09);
   border-radius: 12px;
   padding: 3px 10px;
 }
 
 .quality-chip.bad {
-  color: #DC2626;
-  background: #FEF2F2;
+  color: #FB7185;
+  background: rgba(200, 126, 140, 0.09);
 }
 
 .progress-strip {
@@ -352,7 +352,7 @@ onMounted(async () => {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -369,7 +369,7 @@ onMounted(async () => {
 }
 
 .queue-meta {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -402,11 +402,11 @@ onMounted(async () => {
 }
 
 .metric-value.warn {
-  color: #D97706;
+  color: #F5A524;
 }
 
 .metric-label {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
   margin-top: 3px;
 }
@@ -423,7 +423,7 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  color: #4B5563;
+  color: var(--text-sub);
 }
 
 .legend-pill i {
@@ -464,40 +464,40 @@ onMounted(async () => {
 }
 
 .detect-conf.high {
-  color: #16A34A;
+  color: #34D399;
 }
 
 .detect-conf.mid {
-  color: #D97706;
+  color: #F5A524;
 }
 
 .detect-conf.low {
-  color: #DC2626;
+  color: #FB7185;
 }
 
 .detect-status {
   margin-left: auto;
   font-size: 12px;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 .detect-status.pending {
-  color: #7C3AED;
+  color: #A78BFA;
 }
 
 .detect-status.confirmed {
-  color: #16A34A;
+  color: #34D399;
 }
 
 .detect-status.false_positive {
-  color: #DC2626;
+  color: #FB7185;
 }
 
 .detect-meta {
   display: flex;
   gap: 14px;
   margin: 6px 0;
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
 }
 
@@ -525,7 +525,7 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -534,7 +534,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #4B5563;
+  color: var(--text-sub);
   font-size: 13px;
   flex: 1;
 }

@@ -27,10 +27,10 @@ function _secStr(d: Date): string { return _timeStr(d) + ':' + _pad(d.getSeconds
 function _ago(minutes: number): Date { const d = new Date(); d.setMinutes(d.getMinutes() - minutes); return d }
 
 export const kpis: KpiCard[] = [
-  { key: 'today', label: '今日任务', value: 12, unit: '个', trend: 20, icon: 'FolderKanban', color: '#D97706' },
-  { key: 'review', label: '待复核', value: 7, unit: '个', trend: -12, icon: 'ClipboardCheck', color: '#7C3AED' },
-  { key: 'disease', label: '本月病害点数', value: 86, unit: '处', trend: 8.5, icon: 'ScanSearch', color: '#2563EB' },
-  { key: 'carbon', label: '累计预估减排量', value: 3.42, unit: 't CO2e', trend: 15.4, icon: 'Leaf', color: '#16A34A' }
+  { key: 'today', label: '今日任务', value: 12, unit: '个', trend: 20, icon: 'FolderKanban', color: '#F5A524' },
+  { key: 'review', label: '待复核', value: 7, unit: '个', trend: -12, icon: 'ClipboardCheck', color: '#A78BFA' },
+  { key: 'disease', label: '本月病害点数', value: 86, unit: '处', trend: 8.5, icon: 'ScanSearch', color: '#38BDF8' },
+  { key: 'carbon', label: '累计预估减排量', value: 3.42, unit: 't CO2e', trend: 15.4, icon: 'Leaf', color: '#34D399' }
 ]
 
 export const diseaseDist: DiseaseDist[] = [

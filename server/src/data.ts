@@ -221,12 +221,22 @@ export const emissions: EmissionFactor[] = [
   { id: 'EF-005', name: '电网电力（施工）', value: 0.5568, unit: 't CO2e/MWh', source: '全国电网排放因子 2022', year: 2022, region: '全国', version: '2022.1', updatedAt: '2026-08-18' }
 ]
 
+// 说明：本机实际只有一份权重文件 server/models/best.pt（YOLO26s-seg，D00/D40 两类，
+// 2026-12-10 在 CPU 上用 datasets/mobile_seg_bal（D00 281 : D40 207 均衡）训练 12 轮得到）。
+// 以下 MDL-B1 的指标为验证集（75 张近景照片）实测值：
+//   mask mAP50 = 0.6232，mask mAP50-95 = 0.3771
+//   按类拆分：D00 纵向裂缝 mAP50 = 0.2720，D40 坑槽 mAP50 = 0.9729
+// 其余条目仅作为版本占位（无对应权重文件），故标记为 archived。
 export const models: ModelVersion[] = [
-  { id: 'MDL-B0', name: 'YOLOv8s-seg Baseline', version: 'B0', mAp50: 0.786, mIoU: 0.724, sizeMb: 22.8, latency: 7.8, createdAt: '2026-09-02', status: 'archived' },
-  { id: 'MDL-B1', name: 'YOLOv8s-seg + LightEnhance', version: 'B1', mAp50: 0.812, mIoU: 0.741, sizeMb: 22.8, latency: 8.0, createdAt: '2026-09-03', status: 'active' },
-  { id: 'MDL-B2', name: 'YOLOv8s-seg + Attn (MHSA+TA)', version: 'B2', mAp50: 0.824, mIoU: 0.756, sizeMb: 26.8, latency: 9.4, createdAt: '2026-09-04', status: 'active' },
-  { id: 'MDL-B2v2', name: 'YOLOv8s-seg + Attn (Remap)', version: 'B2v2', mAp50: 0.791, mIoU: 0.718, sizeMb: 26.8, latency: 9.4, createdAt: '2026-09-05', status: 'archived' },
-  { id: 'MDL-B3', name: 'YOLOv8n-seg Lightweight', version: 'B3', mAp50: 0.764, mIoU: 0.698, sizeMb: 7.4, latency: 4.0, createdAt: '2026-09-05', status: 'active' }
+  { id: 'MDL-B0', name: 'YOLOv8s-seg Baseline（占位，无权重）', version: 'B0', mAp50: 0, mIoU: 0, sizeMb: 0, latency: 0, createdAt: '2026-09-02', status: 'archived' },
+  { id: 'MDL-B1', name: 'YOLO26s-seg 路面病害（自训练 D00/D40 均衡版）', version: 'B1', mAp50: 0.6232, mIoU: 0.3771, sizeMb: 22.3, latency: 485, createdAt: '2026-12-10', status: 'active',
+    perClass: [
+      { code: 'D00', name: '纵向裂缝', mAp50: 0.272 },
+      { code: 'D40', name: '坑槽', mAp50: 0.973 }
+    ] },
+  { id: 'MDL-B2', name: 'YOLOv8s-seg + Attn（占位，无权重）', version: 'B2', mAp50: 0, mIoU: 0, sizeMb: 0, latency: 0, createdAt: '2026-09-04', status: 'archived' },
+  { id: 'MDL-B2v2', name: 'YOLOv8s-seg + Attn Remap（占位，无权重）', version: 'B2v2', mAp50: 0, mIoU: 0, sizeMb: 0, latency: 0, createdAt: '2026-09-05', status: 'archived' },
+  { id: 'MDL-B3', name: 'YOLOv8n-seg Lightweight（占位，无权重）', version: 'B3', mAp50: 0, mIoU: 0, sizeMb: 0, latency: 0, createdAt: '2026-09-05', status: 'archived' }
 ]
 
 export const auditLogs: AuditLog[] = [

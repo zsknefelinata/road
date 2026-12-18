@@ -14,13 +14,15 @@ import RiskBanner from '@/components/common/RiskBanner.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 
 const router = useRouter()
+// 链路环节为系统固有能力，不随演示数据编造数值
+const chain = ['影像上传', '智能识别', '量化评估', '低碳决策', '报告输出']
 const loading = ref(true)
 const kpis = ref<KpiCardType[]>([])
 const charts = ref<DashboardCharts | null>(null)
 const tasks = ref<TaskItem[]>([])
 
 const chartCommon = {
-  textStyle: { fontFamily: 'inherit', color: '#6B7280' },
+  textStyle: { fontFamily: 'inherit', color: '#8FA9C4' },
   color: CHART_PALETTE
 }
 
@@ -55,7 +57,7 @@ const routeOption = computed<EChartsOption>(() => {
       const row = items.find((item) => item.road === list[0].name)
       return `${list[0].name}<br/>病害 ${row?.count ?? 0} 处<br/>已完成 ${row?.completed ?? 0} 处`
     } },
-    xAxis: { type: 'value', splitLine: { lineStyle: { color: '#EEF0EE' } }, axisLabel: { fontSize: 11 } },
+    xAxis: { type: 'value', splitLine: { lineStyle: { color: '#152C46' } }, axisLabel: { fontSize: 11 } },
     yAxis: {
       type: 'category',
       data: items.map((item) => item.road),
@@ -68,7 +70,7 @@ const routeOption = computed<EChartsOption>(() => {
         name: '病害数',
         type: 'bar',
         barWidth: 12,
-        itemStyle: { borderRadius: [0, 6, 6, 0], color: '#2563EB' },
+        itemStyle: { borderRadius: [0, 6, 6, 0], color: '#7BA7DE' },
         data: items.map((item) => item.count)
       }
     ]
@@ -83,15 +85,15 @@ const trendOption = computed<EChartsOption>(() => {
     tooltip: { trigger: 'axis' },
     legend: { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { fontSize: 12 } },
     xAxis: { type: 'category', boundaryGap: false, data: items.map((item) => item.date), axisLabel: { fontSize: 11 } },
-    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#EEF0EE' } } },
+    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#152C46' } } },
     series: [
       {
         name: '识别病害',
         type: 'line',
         smooth: true,
         symbolSize: 5,
-        itemStyle: { color: '#D97706' },
-        areaStyle: { color: 'rgba(217, 119, 6, 0.12)' },
+        itemStyle: { color: '#C9A46B' },
+        areaStyle: { color: 'rgba(123, 167, 222, 0.101)' },
         data: items.map((item) => item.count)
       },
       {
@@ -99,7 +101,7 @@ const trendOption = computed<EChartsOption>(() => {
         type: 'line',
         smooth: true,
         symbolSize: 5,
-        itemStyle: { color: '#16A34A' },
+        itemStyle: { color: '#63B89B' },
         data: items.map((item) => item.reviewed)
       }
     ]
@@ -163,6 +165,29 @@ onMounted(async () => {
     <el-skeleton v-if="loading" :rows="5" animated class="dashboard-skeleton" />
 
     <template v-else>
+      <section class="panel hud-hero">
+        <div class="hud-hero__info">
+          <span class="hud-label">SYSTEM STATUS / INSPECTION CHAIN</span>
+          <div class="hud-hero__title">
+            路面病害智能检测与低碳养护全链路
+            <span class="hud-chip"><span class="hud-dot" /> 链路运行中</span>
+          </div>
+          <div class="hud-hero__desc">从影像采集到报告归档的 5 个环节已贯通，各页面数据均可回查到原始任务与参数版本。</div>
+          <div class="hud-hero__steps">
+            <span v-for="(step, index) in chain" :key="step" class="hud-step">
+              <span class="hud-dot" /> {{ String(index + 1).padStart(2, '0') }} {{ step }}
+            </span>
+          </div>
+        </div>
+        <div class="hud-orbit" aria-hidden="true">
+          <span class="orbit orbit-1" />
+          <span class="orbit orbit-2" />
+          <span class="orbit orbit-3" />
+          <span class="orbit-tick" />
+          <span class="orbit-core"><strong>05</strong><span>STAGES</span></span>
+        </div>
+      </section>
+
       <div class="kpi-grid">
         <KpiCard
           v-for="kpi in kpis"
@@ -245,6 +270,76 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.hud-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 20px 26px;
+  min-height: 168px;
+  background:
+    radial-gradient(ellipse 55% 130% at 88% 50%, rgba(34, 211, 238, 0.11), transparent 70%),
+    linear-gradient(158deg, rgba(16, 36, 60, 0.94), rgba(9, 20, 36, 0.96));
+}
+
+.hud-hero__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.hud-hero__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 9px 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-main);
+  text-shadow: 0 0 20px rgba(34, 211, 238, 0.219);
+}
+
+.hud-hero__title .hud-chip {
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  color: #9FE9F5;
+}
+
+.hud-hero__desc {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-sub);
+  max-width: 620px;
+}
+
+.hud-hero__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.hud-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 13px;
+  background: rgba(16, 36, 59, 0.6);
+  font-size: 11px;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-step .hud-dot {
+  width: 5px;
+  height: 5px;
+  background: #22D3EE;
+  box-shadow: 0 0 8px #22D3EE;
+}
+
 .dashboard-skeleton {
   padding: 4px;
 }
@@ -263,8 +358,8 @@ onMounted(async () => {
   height: 42px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: #fff;
-  color: #1F2937;
+  background: var(--panel);
+  color: var(--text-main);
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
@@ -273,14 +368,14 @@ onMounted(async () => {
 }
 
 .quick-entry:hover {
-  border-color: #B9BDC2;
-  box-shadow: 0 2px 8px rgba(31, 41, 55, 0.05);
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.119);
 }
 
-.quick-entry.orange svg { color: #D97706; }
-.quick-entry.blue svg { color: #2563EB; }
-.quick-entry.green svg { color: #16A34A; }
-.quick-entry.slate svg { color: #0E7490; }
+.quick-entry.orange svg { color: #F5A524; }
+.quick-entry.blue svg { color: #38BDF8; }
+.quick-entry.green svg { color: #34D399; }
+.quick-entry.slate svg { color: #22D3EE; }
 
 .chart-panel {
   min-width: 0;
@@ -301,5 +396,19 @@ onMounted(async () => {
   .quick-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 768px) {
+  .hud-hero { padding: 16px; gap: 12px; }
+  .hud-hero__title { font-size: 16px; }
+  .hud-orbit { width: 104px; height: 104px; flex-basis: 104px; }
+  .hud-orbit .orbit-2 { inset: 11px; }
+  .hud-orbit .orbit-3 { inset: 22px; }
+  .hud-orbit .orbit-core { width: 54px; height: 54px; }
+  .hud-orbit .orbit-core strong { font-size: 14px; }
+}
+
+@media (max-width: 560px) {
+  .hud-orbit { display: none; }
 }
 </style>

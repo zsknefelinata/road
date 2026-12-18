@@ -239,8 +239,24 @@ onMounted(loadAll)
               <el-table-column label="mAP@50" width="100" align="right">
                 <template #default="{ row }">{{ row.mAp50.toFixed(3) }}</template>
               </el-table-column>
-              <el-table-column label="mIoU" width="100" align="right">
+              <el-table-column label="mAP@50-95" width="110" align="right">
                 <template #default="{ row }">{{ row.mIoU.toFixed(3) }}</template>
+              </el-table-column>
+              <el-table-column label="分类明细 (mAP@50)" min-width="230">
+                <template #default="{ row }">
+                  <template v-if="row.perClass && row.perClass.length">
+                    <el-tag
+                      v-for="c in row.perClass"
+                      :key="c.code"
+                      size="small"
+                      class="per-class-tag"
+                      :type="c.mAp50 >= 0.8 ? 'success' : c.mAp50 >= 0.5 ? 'warning' : 'danger'"
+                    >
+                      {{ c.code }} {{ c.name }} {{ c.mAp50.toFixed(3) }}
+                    </el-tag>
+                  </template>
+                  <span v-else>—</span>
+                </template>
               </el-table-column>
               <el-table-column prop="sizeMb" label="大小 (MB)" width="100" align="right" />
               <el-table-column prop="latency" label="推理 (ms)" width="100" align="right" />
@@ -299,8 +315,8 @@ onMounted(loadAll)
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  color: #0E7490;
-  background: #ECFEFF;
+  color: #22D3EE;
+  background: rgba(123, 167, 222, 0.09);
   padding: 4px 10px;
   border-radius: 12px;
 }
@@ -327,8 +343,8 @@ onMounted(loadAll)
 
 .disease-tag {
   font-size: 12px;
-  color: #4B5563;
-  background: #F3F4F6;
+  color: var(--text-sub);
+  background: rgba(16, 36, 59, 0.75);
   padding: 2px 8px;
   border-radius: 9px;
 }
@@ -341,18 +357,18 @@ onMounted(loadAll)
 }
 
 .model-status.active {
-  color: #15803D;
-  background: #F0FDF4;
+  color: #34D399;
+  background: rgba(99, 184, 155, 0.09);
 }
 
 .model-status.training {
-  color: #2563EB;
-  background: #EFF6FF;
+  color: #38BDF8;
+  background: rgba(123, 167, 222, 0.07);
 }
 
 .model-status.archived {
-  color: #6B7280;
-  background: #F3F4F6;
+  color: var(--text-sub);
+  background: rgba(16, 36, 59, 0.75);
 }
 
 .module-chip {
@@ -360,6 +376,11 @@ onMounted(loadAll)
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #0E7490;
+  color: #22D3EE;
+}
+
+.per-class-tag {
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -47,15 +47,15 @@ const diseaseOption = computed<EChartsOption>(() => {
 const routeOption = computed<EChartsOption>(() => {
   const items = data.value?.routeDist || []
   return {
-    color: ['#2563EB', '#16A34A'],
+    color: ['#8FB6E8', '#63B89B'],
     grid: baseGrid,
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     legend: { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { fontSize: 11 } },
     xAxis: { type: 'category', data: items.map((item) => item.road), axisLabel: { fontSize: 10, interval: 0, rotate: 30 } },
-    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#EEF0EE' } } },
+    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#152C46' } } },
     series: [
-      { name: '病害数', type: 'bar', barWidth: 10, itemStyle: { color: '#2563EB' }, data: items.map((item) => item.count) },
-      { name: '已完成', type: 'bar', barWidth: 10, itemStyle: { color: '#16A34A' }, data: items.map((item) => item.completed) }
+      { name: '病害数', type: 'bar', barWidth: 10, itemStyle: { color: '#8FB6E8' }, data: items.map((item) => item.count) },
+      { name: '已完成', type: 'bar', barWidth: 10, itemStyle: { color: '#63B89B' }, data: items.map((item) => item.completed) }
     ]
   }
 })
@@ -63,12 +63,12 @@ const routeOption = computed<EChartsOption>(() => {
 const trendOption = computed<EChartsOption>(() => {
   const items = data.value?.trend || []
   return {
-    color: ['#D97706', '#7C3AED'],
+    color: ['#C9A46B', '#8E8BC4'],
     grid: baseGrid,
     tooltip: { trigger: 'axis' },
     legend: { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { fontSize: 11 } },
     xAxis: { type: 'category', boundaryGap: false, data: items.map((item) => item.date), axisLabel: { fontSize: 10 } },
-    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#EEF0EE' } } },
+    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#152C46' } } },
     series: [
       { name: '识别病害', type: 'line', smooth: true, symbolSize: 4, data: items.map((item) => item.count) },
       { name: '复核通过', type: 'line', smooth: true, symbolSize: 4, data: items.map((item) => item.reviewed) }
@@ -79,18 +79,18 @@ const trendOption = computed<EChartsOption>(() => {
 const reviewOption = computed<EChartsOption>(() => {
   const items = data.value?.review || []
   return {
-    color: ['#D97706', '#0E7490'],
+    color: ['#C9A46B', '#7BA7DE'],
     grid: baseGrid,
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     legend: { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { fontSize: 11 } },
     xAxis: { type: 'category', data: items.map((item) => `${item.month}月`), axisLabel: { fontSize: 11 } },
     yAxis: [
-      { type: 'value', name: '%', max: 100, splitLine: { lineStyle: { color: '#EEF0EE' } } },
+      { type: 'value', name: '%', max: 100, splitLine: { lineStyle: { color: '#152C46' } } },
       { type: 'value', name: '处', splitLine: { show: false } }
     ],
     series: [
-      { name: '复核合格率', type: 'bar', barWidth: 18, itemStyle: { color: '#D97706' }, data: items.map((item) => item.passRate) },
-      { name: '复核总数', type: 'line', yAxisIndex: 1, itemStyle: { color: '#0E7490' }, data: items.map((item) => item.total) }
+      { name: '复核合格率', type: 'bar', barWidth: 18, itemStyle: { color: '#C9A46B' }, data: items.map((item) => item.passRate) },
+      { name: '复核总数', type: 'line', yAxisIndex: 1, itemStyle: { color: '#7BA7DE' }, data: items.map((item) => item.total) }
     ]
   }
 })
@@ -98,36 +98,52 @@ const reviewOption = computed<EChartsOption>(() => {
 const schemeOption = computed<EChartsOption>(() => {
   const items = data.value?.schemeMetrics || []
   return {
-    color: ['#16A34A', '#2563EB', '#D97706'],
+    color: ['#63B89B', '#8FB6E8', '#C9A46B'],
     grid: baseGrid,
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     legend: { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { fontSize: 11 } },
     xAxis: { type: 'category', data: items.map((item) => item.name), axisLabel: { fontSize: 11 } },
     yAxis: [
-      { type: 'value', name: 'kg', splitLine: { lineStyle: { color: '#EEF0EE' } } },
+      { type: 'value', name: 'kg', splitLine: { lineStyle: { color: '#152C46' } } },
       { type: 'value', name: '元', splitLine: { show: false } }
     ],
     series: [
-      { name: '周期碳排', type: 'bar', barWidth: 12, itemStyle: { color: '#16A34A' }, data: items.map((item) => item.totalCo2e) },
-      { name: '成本', type: 'bar', barWidth: 12, itemStyle: { color: '#D97706' }, data: items.map((item) => item.cost) }
+      { name: '周期碳排', type: 'bar', barWidth: 12, itemStyle: { color: '#63B89B' }, data: items.map((item) => item.totalCo2e) },
+      { name: '成本', type: 'bar', barWidth: 12, itemStyle: { color: '#C9A46B' }, data: items.map((item) => item.cost) }
     ]
   }
 })
 
+/* 横向条形图：必须显式声明 category / value 双轴。
+   之前只写了 grid + bar series，ECharts 在 SeriesModel.init 阶段找不到
+   xAxis "0" 而抛异常；该异常发生在 mounted 钩子里会打断 Vue 的更新调度，
+   表现为「进入统计看板后卡住、切到别的页面视图也不刷新」。 */
 const pendingOption = computed<EChartsOption>(() => {
   const items = data.value?.pendingTop || []
   return {
-    color: ['#D97706', '#7C3AED', '#2563EB'],
-    grid: { left: 8, right: 20, top: 8, bottom: 8, containLabel: true },
+    color: CHART_PALETTE.slice(0, 3),
+    grid: { left: 8, right: 40, top: 10, bottom: 8, containLabel: true },
     tooltip: { trigger: 'item', formatter: '{b}: {c} 个' },
+    xAxis: {
+      type: 'value',
+      minInterval: 1,
+      axisLabel: { fontSize: 10 },
+      splitLine: { lineStyle: { color: '#152C46' } }
+    },
+    yAxis: {
+      type: 'category',
+      inverse: true,
+      data: items.map((item) => item.label),
+      axisLabel: { fontSize: 11 }
+    },
     series: [
       {
         type: 'bar',
-        barWidth: 18,
+        barWidth: 16,
         data: items.map((item, index) => ({
           name: item.label,
           value: item.count,
-          itemStyle: { color: ['#D97706', '#7C3AED', '#2563EB'][index] }
+          itemStyle: { color: CHART_PALETTE[index % CHART_PALETTE.length] }
         })),
         label: { show: true, position: 'right', formatter: '{c}', fontSize: 12 }
       }
@@ -286,7 +302,7 @@ onMounted(loadData)
 }
 
 .range-sep {
-  color: #9CA3AF;
+  color: var(--text-weak);
   font-size: 12px;
 }
 
@@ -307,21 +323,21 @@ onMounted(loadData)
 }
 
 .grade-badge.轻 {
-  color: #15803D;
-  background: #F0FDF4;
+  color: #34D399;
+  background: rgba(99, 184, 155, 0.09);
 }
 
 .grade-badge.中 {
   color: #B45309;
-  background: #FFF7ED;
+  background: rgba(245, 165, 36, 0.07);
 }
 
 .grade-badge.重 {
   color: #B91C1C;
-  background: #FEF2F2;
+  background: rgba(200, 126, 140, 0.09);
 }
 
 .negative {
-  color: #9CA3AF;
+  color: var(--text-weak);
 }
 </style>

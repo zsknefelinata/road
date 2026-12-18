@@ -19,15 +19,18 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Moon,
+  Sun,
   Waypoints
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { themeMode, toggleTheme } from '@/utils/theme'
+import AiLauncher from '@/components/common/AiLauncher.vue'
 
 interface NavItem {
   label: string
   path: string
   icon: typeof LayoutDashboard
-  disabled?: boolean
 }
 
 interface NavGroup {
@@ -102,11 +105,6 @@ const taskContext = computed(() => {
   return { label: appStore.currentTaskLabel, emphasized: false }
 })
 
-const go = (path: string) => {
-  router.push(path)
-  drawerOpen.value = false
-}
-
 const submitSearch = () => {
   const value = keyword.value.trim()
   if (!value) return
@@ -157,6 +155,17 @@ const submitSearch = () => {
           <MapPin :size="14" />
           <span>{{ taskContext.label }}</span>
         </div>
+        <el-tooltip :content="themeMode === 'dark' ? '切换为浅色主题（报告友好）' : '切换为深色科技主题'" placement="bottom">
+          <button
+            type="button"
+            class="theme-toggle"
+            :aria-label="themeMode === 'dark' ? '切换为浅色主题' : '切换为深色主题'"
+            @click="toggleTheme"
+          >
+            <Moon v-if="themeMode === 'dark'" :size="16" />
+            <Sun v-else :size="16" />
+          </button>
+        </el-tooltip>
         <el-tooltip content="通知与待办" placement="bottom">
           <el-button circle class="top-icon-btn" @click="router.push('/')">
             <Bell :size="16" />
@@ -173,9 +182,6 @@ const submitSearch = () => {
             <el-dropdown-menu>
               <el-dropdown-item disabled>
                 {{ appStore.user.role === 'admin' ? '管理员' : '工程师' }} · {{ appStore.user.org }}
-              </el-dropdown-item>
-              <el-dropdown-item @click="router.push('/settings')">
-                <Settings :size="14" /> 参数库与审计
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -204,7 +210,7 @@ const submitSearch = () => {
         </nav>
         <div class="side-foot">
           <Gauge :size="15" />
-          <span>业务闭环：上传 → 识别 → 量化 → 决策</span>
+          <span>上传 → 识别 → 量化 → 决策 → 报告</span>
         </div>
       </aside>
 
@@ -237,6 +243,8 @@ const submitSearch = () => {
         <router-view />
       </main>
     </div>
+
+    <AiLauncher />
   </div>
 </template>
 
@@ -254,8 +262,9 @@ const submitSearch = () => {
   align-items: center;
   gap: 16px;
   padding: 0 16px;
-  background: #111827;
+  background: linear-gradient(90deg, #071224, #0A1B30 52%, #071224);
   color: #fff;
+  box-shadow: inset 0 -1px 0 rgba(34, 211, 238, 0.219), 0 6px 24px rgba(0, 0, 0, 0.4);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -283,7 +292,8 @@ const submitSearch = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #D97706, #16A34A);
+  background: linear-gradient(135deg, #0891B2, #22D3EE);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .brand-text {
@@ -294,13 +304,13 @@ const submitSearch = () => {
 
 .brand-name {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 
 .brand-sub {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(180, 214, 238, 0.62);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -314,13 +324,17 @@ const submitSearch = () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #9CA3AF;
+  color: #5C7794;
 }
 
 .top-search :deep(.el-input__wrapper) {
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: none;
+  background: rgba(34, 211, 238, 0.069);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.2);
   border-radius: 6px;
+}
+
+.top-search :deep(.el-input__wrapper.is-focus) {
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.7), 0 0 14px rgba(34, 211, 238, 0.181);
 }
 
 .top-search :deep(.el-input__inner) {
@@ -329,7 +343,7 @@ const submitSearch = () => {
 }
 
 .top-search :deep(.el-input__inner::placeholder) {
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(140, 175, 205, 0.55);
 }
 
 .top-right {
@@ -346,8 +360,8 @@ const submitSearch = () => {
   height: 28px;
   padding: 0 10px;
   border-radius: 14px;
-  background: rgba(217, 119, 6, 0.16);
-  color: #FDBA74;
+  background: rgba(34, 211, 238, 0.119);
+  color: #67E8F9;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -356,7 +370,7 @@ const submitSearch = () => {
 .top-icon-btn {
   background: transparent;
   border: none;
-  color: #D1D5DB;
+  color: #A9C4DC;
   width: 32px;
   height: 32px;
   padding: 0;
@@ -364,7 +378,7 @@ const submitSearch = () => {
 
 .menu-btn:hover,
 .top-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(34, 211, 238, 0.1);
   color: #fff;
 }
 
@@ -388,8 +402,8 @@ const submitSearch = () => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #DC2626;
-  border: 1px solid #111827;
+  background: #FB7185;
+  border: 1px solid #071224;
 }
 
 .user-chip {
@@ -406,14 +420,14 @@ const submitSearch = () => {
 }
 
 .user-chip:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(34, 211, 238, 0.09);
 }
 
 .user-avatar {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #D97706;
+  background: linear-gradient(135deg, #0891B2, #22D3EE);
   color: #fff;
   display: flex;
   align-items: center;
@@ -436,14 +450,15 @@ const submitSearch = () => {
 .side-bar {
   width: 224px;
   flex: 0 0 224px;
-  background: #1F2937;
-  color: #D1D5DB;
+  background: linear-gradient(180deg, #081729, #061320);
+  color: #A9C4DC;
   display: flex;
   flex-direction: column;
   position: sticky;
   top: 56px;
   height: calc(100vh - 56px);
   overflow-y: auto;
+  box-shadow: inset -1px 0 0 rgba(56, 189, 248, 0.14);
 }
 
 .nav-list {
@@ -452,37 +467,50 @@ const submitSearch = () => {
 }
 
 .nav-group {
-  margin: 12px 8px 6px;
+  margin: 14px 10px 7px;
   font-size: 11px;
   font-weight: 600;
-  color: #8B93A0;
-  letter-spacing: 1px;
+  color: #5C7794;
+  letter-spacing: 0.8px;
 }
 
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
   height: 38px;
   padding: 0 10px;
   border-radius: 6px;
-  color: #C6CCD4;
+  color: #A9C4DC;
   text-decoration: none;
   font-size: 13px;
   margin-bottom: 2px;
   white-space: nowrap;
   overflow: hidden;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(34, 211, 238, 0.069);
   color: #fff;
 }
 
 .nav-item.active {
-  background: rgba(217, 119, 6, 0.18);
-  color: #FCD9A5;
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(34, 211, 238, 0.031));
+  color: #8FE9F7;
   font-weight: 600;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #0891B2, #22D3EE);
 }
 
 .nav-icon {
@@ -498,9 +526,9 @@ const submitSearch = () => {
   align-items: center;
   gap: 7px;
   padding: 12px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(56, 189, 248, 0.14);
   font-size: 11px;
-  color: #8B93A0;
+  color: #5C7794;
 }
 
 .content-area {
@@ -521,7 +549,7 @@ const submitSearch = () => {
 
 .crumb-text {
   font-size: 12px;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 .role-chip {
@@ -529,12 +557,12 @@ const submitSearch = () => {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #0E7490;
+  color: #22D3EE;
 }
 
 .nav-drawer :deep(.el-drawer__body) {
   padding: 0;
-  background: #1F2937;
+  background: linear-gradient(180deg, #081729, #061320);
 }
 
 .mobile-nav {
@@ -543,7 +571,7 @@ const submitSearch = () => {
 }
 
 .mobile-nav .nav-item {
-  color: #E5E7EB;
+  color: #CBE4F7;
 }
 
 @media (max-width: 900px) {
@@ -570,6 +598,27 @@ const submitSearch = () => {
 
   .top-search {
     display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .top-bar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .content-area {
+    padding: 0 12px 80px;
+  }
+
+  .crumb-bar {
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item {
+    transition: none;
   }
 }
 </style>

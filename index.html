@@ -1,8 +1,22 @@
 ﻿<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // 在样式与 Vue 挂载前确定主题，避免浅色用户先闪一帧深色
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('road-ai:theme:v1')
+          var mode = saved === 'light' ? 'light' : 'dark'
+          document.documentElement.classList.toggle('dark', mode === 'dark')
+          document.documentElement.setAttribute('data-theme', mode)
+        } catch (e) {
+          document.documentElement.classList.add('dark')
+          document.documentElement.setAttribute('data-theme', 'dark')
+        }
+      })()
+    </script>
     <title>基于AI的路面病害智能检测与低碳养护系统</title>
   </head>
   <body>

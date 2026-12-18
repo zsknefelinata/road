@@ -1,0 +1,648 @@
+/* ============================================================
+   浅色主题覆盖层 + 打印浅色样式
+   加载顺序：main.css → tech-theme.css → 本文件
+   原则：深色科技风只在 html.dark 下生效；浅色下保留布局与信息层级，
+        去掉发光、网格、HUD 噪点，改为报告友好的白底黑字。
+   注意：图表数据色板由 business.ts + BaseChart 统一控制，不在此处改。
+   ============================================================ */
+
+/* ---------- 画布：浅色下移除深色网格与径向光晕 ---------- */
+html:not(.dark) body {
+  background-image: none !important;
+  background-color: var(--page-bg) !important;
+}
+
+html:not(.dark) ::selection {
+  background: rgba(14, 116, 144, 0.18) !important;
+  color: #16283C !important;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb {
+  background: #C7D5E4;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+  background: #A8BDD3;
+}
+
+/* ---------- 面板：去掉 HUD 切角与强阴影，保留极轻科技边 ---------- */
+html:not(.dark) .panel {
+  border-color: var(--border) !important;
+  background: var(--panel) !important;
+  box-shadow: var(--shadow-panel) !important;
+}
+
+html:not(.dark) .panel::before,
+html:not(.dark) .panel::after {
+  display: none !important;
+}
+
+html:not(.dark) .panel-header {
+  background: #F7FAFD !important;
+  border-bottom-color: var(--border-soft) !important;
+  padding-left: 16px !important;
+}
+
+html:not(.dark) .panel-header::before {
+  background: #0E7490 !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .panel-header::after {
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.28), rgba(14, 116, 144, 0) 60%) !important;
+}
+
+/* ---------- 页面标题：减弱发光 ---------- */
+html:not(.dark) .page-title {
+  text-shadow: none !important;
+}
+
+html:not(.dark) .page-title::before {
+  background: linear-gradient(180deg, #0E7490, #1273A6) !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .hud-label {
+  color: #0E7490 !important;
+  opacity: 1 !important;
+}
+
+/* ---------- 顶栏：去扫描光带与深色渐变 ---------- */
+html:not(.dark) .top-bar {
+  background: #FFFFFF !important;
+  color: var(--text-main) !important;
+  box-shadow: 0 1px 0 var(--border-soft), 0 4px 16px rgba(22, 40, 60, 0.05) !important;
+}
+
+html:not(.dark) .top-bar::after {
+  display: none !important;
+}
+
+html:not(.dark) .brand-mark {
+  background: linear-gradient(135deg, #0E7490, #1273A6) !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .brand-sub,
+html:not(.dark) .top-search,
+html:not(.dark) .menu-btn,
+html:not(.dark) .top-icon-btn,
+html:not(.dark) .user-chip,
+html:not(.dark) .mobile-menu {
+  color: #52657C !important;
+}
+
+html:not(.dark) .top-search .el-input__wrapper,
+html:not(.dark) .el-input__wrapper,
+html:not(.dark) .el-select__wrapper,
+html:not(.dark) .el-textarea__inner {
+  background: #FFFFFF !important;
+  box-shadow: inset 0 0 0 1px var(--border) !important;
+}
+
+html:not(.dark) .top-search .el-input__wrapper.is-focus,
+html:not(.dark) .el-input__wrapper.is-focus,
+html:not(.dark) .el-select__wrapper.is-focused,
+html:not(.dark) .el-textarea__inner:focus {
+  box-shadow: inset 0 0 0 1px #0E7490, 0 0 0 2px rgba(14, 116, 144, 0.1) !important;
+}
+
+html:not(.dark) .menu-btn:hover,
+html:not(.dark) .top-icon-btn:hover,
+html:not(.dark) .user-chip:hover {
+  background: #EFF6F9 !important;
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .notice-dot {
+  border-color: #FFFFFF !important;
+}
+
+html:not(.dark) .task-context {
+  background: #E8F3F6 !important;
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .user-avatar {
+  background: linear-gradient(135deg, #0E7490, #1273A6) !important;
+  color: #FFFFFF !important;
+}
+
+/* ---------- 侧栏：白底、保持选中标识 ---------- */
+html:not(.dark) .side-bar,
+html:not(.dark) .nav-drawer .el-drawer__body {
+  background: #FFFFFF !important;
+  border-right: 1px solid var(--border-soft);
+  box-shadow: none !important;
+}
+
+html:not(.dark) .nav-group {
+  color: #8596A9 !important;
+}
+
+html:not(.dark) .nav-item {
+  color: #52657C !important;
+}
+
+html:not(.dark) .nav-item:hover {
+  background: #EFF6F9 !important;
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .nav-item.active {
+  background: #E8F3F6 !important;
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .nav-item.active::before {
+  background: #0E7490 !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .side-foot {
+  border-top-color: var(--border-soft) !important;
+  color: #8596A9 !important;
+}
+
+html:not(.dark) .role-chip {
+  color: #0E7490 !important;
+}
+
+/* ---------- KPI 与状态：去发光 ---------- */
+html:not(.dark) .kpi-value {
+  color: #16283C !important;
+  text-shadow: none !important;
+}
+
+html:not(.dark) .kpi-icon,
+html:not(.dark) .kpi-card.clickable:hover {
+  box-shadow: none !important;
+}
+
+html:not(.dark) .kpi-card.clickable:hover {
+  border-color: rgba(14, 116, 144, 0.45) !important;
+  box-shadow: 0 6px 18px rgba(22, 40, 60, 0.1) !important;
+}
+
+html:not(.dark) .status-dot {
+  box-shadow: none !important;
+}
+
+/* ---------- 按钮：浅色实心主按钮，其余白底 ---------- */
+html:not(.dark) .el-button--primary:not(.is-text):not(.is-link):not(.is-plain) {
+  border-color: #0E7490 !important;
+  background: #0E7490 !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .el-button--primary:not(.is-text):not(.is-link):not(.is-plain):hover {
+  border-color: #0A5A70 !important;
+  background: #0A5A70 !important;
+  box-shadow: 0 4px 12px rgba(14, 116, 144, 0.18) !important;
+}
+
+html:not(.dark) .el-button--primary.is-text,
+html:not(.dark) .el-button--primary.is-link,
+html:not(.dark) .el-button--primary.is-plain {
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .el-button:not(.el-button--primary):not(.is-text):not(.is-link):not(.is-circle) {
+  background: #FFFFFF !important;
+  border-color: var(--border) !important;
+  color: #33475B !important;
+}
+
+html:not(.dark) .el-button:not(.el-button--primary):not(.is-text):not(.is-link):hover {
+  border-color: #0E7490 !important;
+  color: #0E7490 !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 表格：白底浅线，打印友好 ---------- */
+html:not(.dark) .el-table {
+  background: #FFFFFF !important;
+  color: #16283C !important;
+}
+
+html:not(.dark) .el-table th.el-table__cell {
+  background: #F3F7FB !important;
+  color: #52657C !important;
+  border-bottom-color: var(--border) !important;
+}
+
+html:not(.dark) .el-table td.el-table__cell,
+html:not(.dark) .el-table th.el-table__cell.is-leaf {
+  border-bottom-color: var(--border-soft) !important;
+}
+
+html:not(.dark) .el-table__inner-wrapper::before {
+  background-color: var(--border-soft) !important;
+}
+
+html:not(.dark) .el-table__body tr:hover > td.el-table__cell {
+  background: #F1F8FA !important;
+}
+
+html:not(.dark) .el-table .cell {
+  color: #16283C !important;
+}
+
+/* ---------- 浮层：下拉 / 弹窗 / 抽屉 ---------- */
+html:not(.dark) .el-popper.is-light,
+html:not(.dark) .el-dropdown-menu,
+html:not(.dark) .el-select-dropdown,
+html:not(.dark) .el-dialog,
+html:not(.dark) .el-drawer,
+html:not(.dark) .el-message-box,
+html:not(.dark) .el-picker-panel,
+html:not(.dark) .el-popover.el-popper {
+  background: #FFFFFF !important;
+  border-color: var(--border) !important;
+  box-shadow: 0 12px 30px rgba(22, 40, 60, 0.16) !important;
+  color: var(--text-main) !important;
+}
+
+html:not(.dark) .el-popper.is-light .el-popper__arrow::before,
+html:not(.dark) .el-popover.el-popper .el-popper__arrow::before {
+  background: #FFFFFF !important;
+  border-color: var(--border) !important;
+}
+
+html:not(.dark) .el-dropdown-menu__item,
+html:not(.dark) .el-select-dropdown__item {
+  color: #33475B !important;
+}
+
+html:not(.dark) .el-dropdown-menu__item:not(.is-disabled):hover,
+html:not(.dark) .el-select-dropdown__item:hover,
+html:not(.dark) .el-select-dropdown__item.is-hovering {
+  background: #EFF6F9 !important;
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .el-dialog__header,
+html:not(.dark) .el-message-box__header {
+  border-bottom-color: var(--border-soft) !important;
+}
+
+html:not(.dark) .el-skeleton__item {
+  background: linear-gradient(90deg, #EDF2F7 25%, #F7FAFD 50%, #EDF2F7 75%) !important;
+  background-size: 400% 100% !important;
+}
+
+/* ---------- HUD 装饰：浅色下去掉发光噪点 ---------- */
+html:not(.dark) .chart-panel .chart-body {
+  background-image: none !important;
+}
+
+html:not(.dark) .hud-orbit .orbit {
+  border-color: rgba(14, 116, 144, 0.18) !important;
+  border-top-color: rgba(14, 116, 144, 0.65) !important;
+  border-right-color: rgba(14, 116, 144, 0.3) !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .hud-orbit .orbit-3 {
+  border-top-color: rgba(14, 116, 144, 0.55) !important;
+}
+
+html:not(.dark) .hud-orbit .orbit-core {
+  background: #F1F8FA !important;
+  border-color: rgba(14, 116, 144, 0.25) !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .hud-orbit .orbit-core strong {
+  color: #16283C !important;
+  text-shadow: none !important;
+}
+
+html:not(.dark) .hud-orbit .orbit-core span {
+  color: #52657C !important;
+}
+
+html:not(.dark) .hud-orbit .orbit-tick {
+  background: #0E7490 !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .hud-divider {
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.35), rgba(14, 116, 144, 0.02)) !important;
+}
+
+html:not(.dark) .hud-chip {
+  border-color: rgba(14, 116, 144, 0.28) !important;
+  background: #E8F3F6 !important;
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .hud-dot {
+  background: #1B8064 !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================
+   浅色可读性修复：组件 scoped 样式里写死的深色底 / 亮色字
+   这些值不随主题令牌变化，浅色模式下会变成「深底深字」或「白底白字」。
+   统一反相为浅底深字，并保留一点青蓝描边维持科技感。
+   ============================================================ */
+
+/* 工作台「01 影像上传 → 05 报告输出」流程胶囊 */
+html:not(.dark) .hud-step {
+  background: #E8F3F6 !important;
+  border-color: rgba(14, 116, 144, 0.26) !important;
+  color: #33475B !important;
+}
+
+html:not(.dark) .hud-step .hud-dot {
+  background: #0E7490 !important;
+  color: #0E7490 !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .hud-hero__title .hud-chip {
+  color: #0E7490 !important;
+}
+
+/* 设置页「适用病害」标签、归档状态胶囊 */
+html:not(.dark) .disease-tag,
+html:not(.dark) .model-status.archived {
+  background: #EAF3F8 !important;
+  border: 1px solid rgba(14, 116, 144, 0.2);
+  color: #33475B !important;
+}
+
+html:not(.dark) .model-status.active {
+  background: #E6F4EF !important;
+  color: #1B6B53 !important;
+}
+
+html:not(.dark) .model-status.training {
+  background: #E8F1FA !important;
+  color: #155E8C !important;
+}
+
+/* 统计看板等级徽标：深色模式的亮色文字在白底上会消失 */
+html:not(.dark) .grade-badge.轻 {
+  background: #E6F4EF !important;
+  color: #1B6B53 !important;
+}
+
+html:not(.dark) .grade-badge.中 {
+  background: #FFF2DF !important;
+  color: #96560A !important;
+}
+
+html:not(.dark) .grade-badge.重 {
+  background: #FBE9EC !important;
+  color: #A83747 !important;
+}
+
+/* 量化评估页深色提示块与工作台画布底 */
+html:not(.dark) .header-note {
+  background: #EFF6F9 !important;
+  color: #33475B !important;
+}
+
+html:not(.dark) .workbench-body,
+html:not(.dark) .image-workbench {
+  background: #F4F8FB !important;
+}
+
+html:not(.dark) .canvas-hint {
+  color: #52657C !important;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+/* 快捷入口图标：深色模式的荧光色在白底上对比不足 */
+html:not(.dark) .quick-entry.orange svg { color: #B4740C !important; }
+html:not(.dark) .quick-entry.blue svg { color: #155E8C !important; }
+html:not(.dark) .quick-entry.green svg { color: #1B6B53 !important; }
+html:not(.dark) .quick-entry.slate svg { color: #0E7490 !important; }
+
+html:not(.dark) .quick-entry:hover {
+  border-color: rgba(14, 116, 144, 0.5) !important;
+  box-shadow: 0 6px 16px rgba(22, 40, 60, 0.1) !important;
+}
+
+/* 全局亮色文字覆盖（下拉项、表格、按钮等由 tech-theme 写死的部分） */
+html:not(.dark) .el-dropdown-menu__item,
+html:not(.dark) .el-select-dropdown__item,
+html:not(.dark) .el-table,
+html:not(.dark) .el-table .cell {
+  color: #33475B !important;
+}
+
+html:not(.dark) .el-button--primary.is-text,
+html:not(.dark) .el-button--primary.is-link,
+html:not(.dark) .el-button--primary.is-plain {
+  color: #0E7490 !important;
+}
+
+/* 只覆盖写死荧光青的小标签；状态标签的颜色由各页面按语义设定，不做全局改写 */
+html:not(.dark) .module-chip {
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .kv-row {
+  border-bottom-color: var(--border-soft) !important;
+}
+
+/* ---------- AI 页：气泡与上下文适配浅色 ---------- */
+html:not(.dark) .demo-badge,
+html:not(.dark) .welcome-icon,
+html:not(.dark) .msg-avatar,
+html:not(.dark) .source-link {
+  background: #E8F3F6 !important;
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .context-note,
+html:not(.dark) .aside-link {
+  color: #0E7490 !important;
+}
+
+html:not(.dark) .chat-body {
+  background: #F7FAFD !important;
+}
+
+html:not(.dark) .quick-chip {
+  background: #FFFFFF !important;
+  border-color: var(--border) !important;
+  color: #52657C !important;
+}
+
+html:not(.dark) .quick-chip:hover {
+  border-color: #0E7490 !important;
+  color: #0E7490 !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .kv-row {
+  border-bottom-color: var(--border-soft) !important;
+}
+
+/* ---------- 主题切换按钮 ---------- */
+.theme-toggle {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--ease), color var(--ease);
+}
+
+.theme-toggle:hover {
+  background: rgba(34, 211, 238, 0.1);
+  color: #67E8F9;
+}
+
+html:not(.dark) .theme-toggle:hover {
+  background: #EFF6F9;
+  color: #0E7490;
+}
+
+/* ============================================================
+   打印 / 报告导出浅色样式
+   用于 window.print()、浏览器“打印为 PDF”以及后续前端导出接入。
+   服务端导出的 PDF 仍需后端套用同一套浅色模板。
+   ============================================================ */
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+
+@media print {
+  html,
+  html.dark,
+  html.light,
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #111827 !important;
+  }
+
+  html.dark {
+    --page-bg: #FFFFFF;
+    --panel: #FFFFFF;
+    --panel-2: #FFFFFF;
+    --text-main: #111827;
+    --text-sub: #374151;
+    --text-weak: #6B7280;
+    --border: #D1D5DB;
+    --border-soft: #E5E7EB;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .top-bar,
+  .side-bar,
+  .nav-drawer,
+  .crumb-bar,
+  .ai-launcher,
+  .page-header,
+  .hud-orbit,
+  .hud-divider,
+  .hud-chip,
+  .quick-prompts,
+  .chat-footer,
+  .el-button,
+  .el-input,
+  .el-select,
+  .el-pagination {
+    display: none !important;
+  }
+
+  .app-layout,
+  .body-area,
+  .content-area,
+  .page {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    background: #FFFFFF !important;
+  }
+
+  .panel,
+  .el-card,
+  .el-table,
+  .el-table th.el-table__cell,
+  .el-table td.el-table__cell,
+  .el-dialog,
+  .el-drawer {
+    background: #FFFFFF !important;
+    border-color: #D1D5DB !important;
+    color: #111827 !important;
+  }
+
+  .panel::before,
+  .panel::after,
+  .panel-header::before,
+  .panel-header::after,
+  .top-bar::after {
+    display: none !important;
+  }
+
+  .panel-title,
+  .page-title,
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: #111827 !important;
+  }
+
+  .el-table th.el-table__cell {
+    color: #374151 !important;
+    font-weight: 600 !important;
+  }
+
+  .el-table .cell,
+  .kpi-value {
+    color: #111827 !important;
+  }
+
+  .el-tag,
+  .status-tag,
+  .risk-banner {
+    border-color: #D1D5DB !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+  }
+
+  .panel,
+  .el-card,
+  .el-table tr,
+  .kpi-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: #111827 !important;
+    text-decoration: none !important;
+  }
+
+  /* 图表是 canvas / svg，打印时容器不裁切即可；数据色保持图表主题原样 */
+  .base-chart,
+  .chart-body {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #FFFFFF !important;
+  }
+}

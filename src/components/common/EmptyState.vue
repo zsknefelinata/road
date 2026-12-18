@@ -9,7 +9,7 @@ withDefaults(defineProps<{ title: string; description?: string; icon?: 'scan' | 
 
 <template>
   <div class="empty-state">
-    <el-icon :size="30" color="#9CA3AF">
+    <el-icon :size="30" color="#5C7794">
       <ScanLine v-if="icon === 'scan'" />
       <FileText v-else-if="icon === 'file'" />
       <List v-else-if="icon === 'list'" />
@@ -39,7 +39,7 @@ withDefaults(defineProps<{ title: string; description?: string; icon?: 'scan' | 
 }
 .empty-desc {
   margin-top: 6px;
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 13px;
 }
 .empty-action {

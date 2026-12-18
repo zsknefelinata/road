@@ -290,7 +290,7 @@ onMounted(async () => {
               <div class="edit-value">
                 <el-input-number v-model="row.area" :min="0" :step="0.01" size="small" controls-position="right" style="width: 110px" @change="commitEdit(row, 'area', row.area)" />
                 <el-tooltip content="已记录人工修正" placement="top">
-                  <Edit3 v-if="editedRows.includes(row.id)" :size="13" color="#D97706" />
+                  <Edit3 v-if="editedRows.includes(row.id)" :size="13" color="#F5A524" />
                 </el-tooltip>
               </div>
             </template>
@@ -314,7 +314,7 @@ onMounted(async () => {
           </el-table-column>
         </el-table>
         <div class="dimension-foot">
-          <span class="foot-note"><AlertTriangle :size="14" color="#D97706" /> 等级判定依据：裂缝宽度 / 面积占比 / 深度信息，建议与现场钻芯抽样比对。</span>
+          <span class="foot-note"><AlertTriangle :size="14" color="#F5A524" /> 等级判定依据：裂缝宽度 / 面积占比 / 深度信息，建议与现场钻芯抽样比对。</span>
           <div class="foot-actions">
             <el-button @click="router.push(`/recognition?taskId=${taskId}`)">返回复核</el-button>
             <el-button :loading="saving" @click="saveMeasure"><Save :size="15" /> 保存复核记录</el-button>
@@ -328,9 +328,9 @@ onMounted(async () => {
 
 <style scoped>
 .header-note {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 13px;
-  background: #F3F4F6;
+  background: rgba(16, 36, 59, 0.78);
   border-radius: 6px;
   padding: 6px 10px;
 }
@@ -340,10 +340,10 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border: 1px solid #FCD9A5;
+  border: 1px solid rgba(245, 165, 36, 0.32);
   border-radius: 8px;
-  background: #FFFDF7;
-  color: #92400E;
+  background: rgba(245, 165, 36, 0.07);
+  color: #FCD34D;
   font-size: 13px;
 }
 
@@ -352,7 +352,7 @@ onMounted(async () => {
   height: 10px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: #D97706;
+  background: #F5A524;
 }
 
 .status-strip {
@@ -367,17 +367,17 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   padding: 5px 10px;
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  color: #4B5563;
+  color: var(--text-sub);
   font-size: 12px;
 }
 
 .status-pill.green {
-  color: #15803D;
-  border-color: #BBF7D0;
-  background: #F0FDF4;
+  color: #6EE7B7;
+  border-color: rgba(52, 211, 153, 0.32);
+  background: rgba(52, 211, 153, 0.08);
 }
 
 .status-spacer {
@@ -388,7 +388,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
 }
 
@@ -398,7 +398,7 @@ onMounted(async () => {
 
 .workbench-body {
   padding: 12px;
-  background: #F7F8F6;
+  background: rgba(16, 36, 59, 0.7);
 }
 
 .config-column {
@@ -410,7 +410,7 @@ onMounted(async () => {
 .field-label {
   font-size: 13px;
   font-weight: 600;
-  color: #374151;
+  color: var(--text-main);
   margin: 14px 0 6px;
 }
 
@@ -421,7 +421,7 @@ onMounted(async () => {
 .field-hint {
   margin-top: 10px;
   font-size: 12px;
-  color: #6B7280;
+  color: var(--text-sub);
   line-height: 1.5;
 }
 
@@ -448,16 +448,16 @@ onMounted(async () => {
 .metric-num {
   font-size: 20px;
   font-weight: 700;
-  color: #1F2937;
+  color: var(--text-main);
 }
 
 .metric-num small {
   font-size: 12px;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 .metric-name {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
   margin-top: 3px;
 }
@@ -477,7 +477,7 @@ onMounted(async () => {
 }
 
 .source-text {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
 }
 
@@ -494,7 +494,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #92400E;
+  color: #FCD34D;
   font-size: 12px;
   flex: 1;
   min-width: 220px;

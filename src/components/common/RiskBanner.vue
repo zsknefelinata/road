@@ -14,14 +14,14 @@ withDefaults(defineProps<{ risks: RiskItem[]; title?: string }>(), {
 <template>
   <div class="risk-banner panel">
     <div class="risk-head">
-      <AlertTriangle :size="16" color="#D97706" />
+      <AlertTriangle :size="16" color="#F5A524" />
       <span class="risk-title">{{ title }}</span>
     </div>
     <div class="risk-items">
       <div v-for="risk in risks" :key="risk.text" class="risk-item">
-        <CircleAlert v-if="risk.level === 'danger'" :size="15" color="#DC2626" />
-        <AlertTriangle v-else-if="risk.level === 'warning'" :size="15" color="#D97706" />
-        <Info v-else :size="15" color="#2563EB" />
+        <CircleAlert v-if="risk.level === 'danger'" :size="15" color="#FB7185" />
+        <AlertTriangle v-else-if="risk.level === 'warning'" :size="15" color="#F5A524" />
+        <Info v-else :size="15" color="#38BDF8" />
         <span>{{ risk.text }}</span>
       </div>
     </div>
@@ -34,7 +34,7 @@ withDefaults(defineProps<{ risks: RiskItem[]; title?: string }>(), {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: #FFFDF7;
+  background: rgba(245, 165, 36, 0.055);
 }
 .risk-head {
   display: flex;
@@ -45,14 +45,14 @@ withDefaults(defineProps<{ risks: RiskItem[]; title?: string }>(), {
 .risk-title {
   font-weight: 600;
   font-size: 13px;
-  color: #1F2937;
+  color: var(--text-main);
 }
 .risk-items {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-size: 13px;
-  color: #374151;
+  color: var(--text-sub);
 }
 .risk-item {
   display: flex;

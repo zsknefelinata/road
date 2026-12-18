@@ -32,6 +32,18 @@ export default defineConfig({
     }
   },
   preview: {
-    port: 4173
+    port: 5173,
+    host: '127.0.0.1',
+    // 静态预览模式下没有 dev server 的代理，必须在这里补一份，否则 /api 与 /uploads 会 404
+    proxy: {
+      '/uploads': {
+        target: 'http://localhost:3001',
+        changeOrigin: true
+      },
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true
+      }
+    }
   }
 })

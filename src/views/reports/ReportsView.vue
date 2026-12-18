@@ -33,9 +33,9 @@ const scopeTaskId = ref('')
 const generating = ref(false)
 
 const templateMeta: Record<ReportTemplateType, { icon: typeof FileText; color: string }> = {
-  inspection: { icon: FileText, color: '#2563EB' },
-  maintenance: { icon: Leaf, color: '#16A34A' },
-  summary: { icon: Layers, color: '#D97706' }
+  inspection: { icon: FileText, color: '#38BDF8' },
+  maintenance: { icon: Leaf, color: '#34D399' },
+  summary: { icon: Layers, color: '#F5A524' }
 }
 
 const templateLabel: Record<ReportTemplateType, string> = {
@@ -143,10 +143,10 @@ const downloadReport = async (item: ReportHistory, format: 'pdf' | 'word') => {
 }
 
 const queueStatus = (job: ReportJob) => {
-  if (job.status === 'done') return { label: '已完成', color: '#16A34A' }
-  if (job.status === 'failed') return { label: '失败', color: '#DC2626' }
-  if (job.status === 'generating') return { label: '生成中', color: '#2563EB' }
-  return { label: '等待中', color: '#6B7280' }
+  if (job.status === 'done') return { label: '已完成', color: '#34D399' }
+  if (job.status === 'failed') return { label: '失败', color: '#FB7185' }
+  if (job.status === 'generating') return { label: '生成中', color: '#38BDF8' }
+  return { label: '等待中', color: '#8FA9C4' }
 }
 
 const taskLabel = (taskId?: string) => {
@@ -298,7 +298,7 @@ onMounted(async () => {
             </el-select>
           </el-form-item>
           <el-form-item v-else label="汇总范围">
-            <div class="project-summary"><FolderKanban :size="15" color="#D97706" /> 汇总当前全部任务，自动包含参数版本审计块</div>
+            <div class="project-summary"><FolderKanban :size="15" color="#F5A524" /> 汇总当前全部任务，自动包含参数版本审计块</div>
           </el-form-item>
           <div class="audit-block">
             <Sparkles :size="14" />
@@ -357,7 +357,7 @@ onMounted(async () => {
 }
 
 .template-desc {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
   line-height: 1.5;
   margin-top: 5px;
@@ -374,14 +374,14 @@ onMounted(async () => {
 
 .format-chip {
   font-size: 11px;
-  color: #0E7490;
-  background: #ECFEFF;
+  color: #22D3EE;
+  background: rgba(123, 167, 222, 0.09);
   border-radius: 9px;
   padding: 2px 7px;
 }
 
 .update-at {
-  color: #9CA3AF;
+  color: var(--text-weak);
   font-size: 11px;
   margin-left: auto;
 }
@@ -399,7 +399,7 @@ onMounted(async () => {
 
 .progress-text,
 .muted {
-  color: #9CA3AF;
+  color: var(--text-weak);
   font-size: 12px;
 }
 
@@ -408,20 +408,20 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #0E7490;
-  background: #ECFEFF;
+  color: #22D3EE;
+  background: rgba(123, 167, 222, 0.09);
   border-radius: 10px;
   padding: 2px 8px;
 }
 
 .scope-chip.project {
-  color: #D97706;
-  background: #FFF7ED;
+  color: #F5A524;
+  background: rgba(245, 165, 36, 0.07);
 }
 
 .dialog-template {
   padding: 12px;
-  background: #F9FAFB;
+  background: rgba(21, 31, 46, 0.72);
   border: 1px solid var(--border);
   border-radius: 8px;
   margin-bottom: 16px;
@@ -434,7 +434,7 @@ onMounted(async () => {
 }
 
 .dialog-template p {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
   margin: 6px 0 0;
 }
@@ -444,7 +444,7 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   padding: 10px;
-  background: #FFF7ED;
+  background: rgba(245, 165, 36, 0.07);
   color: #92400E;
   border-radius: 6px;
   font-size: 13px;
@@ -454,9 +454,9 @@ onMounted(async () => {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: #6B7280;
-  background: #F0FDF4;
-  border: 1px solid #BBF7D0;
+  color: var(--text-sub);
+  background: rgba(99, 184, 155, 0.09);
+  border: 1px solid rgba(99, 184, 155, 0.28);
   border-radius: 6px;
   font-size: 12px;
   padding: 8px 10px;
@@ -465,7 +465,7 @@ onMounted(async () => {
 
 .audit-block svg {
   flex: 0 0 auto;
-  color: #16A34A;
+  color: #34D399;
   margin-top: 1px;
 }
 

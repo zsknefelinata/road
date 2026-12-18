@@ -1,0 +1,31 @@
+{
+  "epochs": 12,
+  "imgsz": 640,
+  "batch": 8,
+  "freeze": 0,
+  "init_weights": "training/runs/mobile_seg_D00_D40/weights/best.pt",
+  "elapsed_seconds": 11157.1,
+  "elapsed_human": "3.10 h",
+  "save_dir": "C:\\Users\\13380\\WorkBuddy\\2026-12-09-21-45-03\\training\\runs\\mobile_seg_bal",
+  "best_weights": "C:\\Users\\13380\\WorkBuddy\\2026-12-09-21-45-03\\training\\runs\\mobile_seg_bal\\weights\\best.pt",
+  "final_metrics": {
+    "train/box_loss": "1.14885",
+    "train/seg_loss": "1.14431",
+    "train/cls_loss": "1.02657",
+    "train/l1_loss": "0.02072",
+    "train/sem_loss": "0.6081",
+    "metrics/precision(B)": "0.85292",
+    "metrics/recall(B)": "0.56692",
+    "metrics/mAP50(B)": "0.64498",
+    "metrics/mAP50-95(B)": "0.41518",
+    "metrics/precision(M)": "0.78004",
+    "metrics/recall(M)": "0.58214",
+    "metrics/mAP50(M)": "0.62183",
+    "metrics/mAP50-95(M)": "0.37715",
+    "val/box_loss": "1.77196",
+    "val/seg_loss": "1.61055",
+    "val/cls_loss": "2.30001",
+    "val/l1_loss": "0.0208",
+    "val/sem_loss": "0"
+  }
+}

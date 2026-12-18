@@ -84,6 +84,12 @@ export interface PolygonPoint {
   y: number
 }
 
+/** 一块掩膜的多环描述：一个外轮廓 + 若干孔洞（环形裂缝中间完好路面必须挖空） */
+export interface MaskPolygon {
+  outer: PolygonPoint[]
+  holes: PolygonPoint[][]
+}
+
 export interface DetectionItem {
   id: string
   imageIndex: number
@@ -93,6 +99,8 @@ export interface DetectionItem {
   pixelArea: number
   status: FlagStatus
   polygon: PolygonPoint[]
+  /** 完整轮廓：外轮廓 + 孔洞（环形掩膜必须靠孔洞才能正确渲染，否则会糊成实心） */
+  polygons?: MaskPolygon[]
 }
 
 export interface RecognitionResult {
@@ -269,6 +277,8 @@ export interface ModelVersion {
   latency: number
   createdAt: string
   status: 'active' | 'archived' | 'training'
+  /** 按类别的 mAP@50（两类模型时只报部分类别的真实分数，避免被平均分掩盖） */
+  perClass?: { code: string; name: string; mAp50: number }[]
 }
 
 export interface AuditLog {

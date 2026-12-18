@@ -329,10 +329,13 @@ router.get("/recognition/results", (req, res) => {
       .sort()
       .map((f) => `/uploads/${taskId}/${f}`)
   }
+  // 任务对象只存在于内存种子数据里，重启后运行时新建的任务会查不到，
+  // 这时按磁盘上真实存在的图片数兜底，否则前端进度条会算出 NaN%。
+  const imageCount = imageUrls.length || task?.imageCount || 0
   ok(res, {
     taskId,
-    totalImages: task?.imageCount || 0,
-    completedCount: task?.imageCount || 0,
+    totalImages: imageCount,
+    completedCount: imageCount,
     detections: activeDetections,
     imageUrls,
 })
@@ -445,6 +448,9 @@ router.get("/decision/data", (req, res) => {
   const alligatorCount = persisted.filter((d) => d.type === "alligator").length
   const crackCount = persisted.filter((d) => d.type === "transverse" || d.type === "longitudinal").length
   const schemes: SchemeItem[] = []
+
+  // 传统热补永远作为「基准方案」出现：前端要靠它算「较传统热补低 X%」，
+  // 少一条 repair 基准，低碳决策页的推荐理由就会是空的。
   if (potholeCount > 0 || alligatorCount > 0) {
     schemes.push({
       id: "S1", name: "传统热补", type: "repair" as const, cost: Math.round(areaM2 * 86),
@@ -453,7 +459,17 @@ router.get("/decision/data", (req, res) => {
       totalCo2e: Math.round(areaM2 * 6.3),
       note: "工艺成熟，但开凿作业能耗高，复修周期短。",
     })
+  } else {
+    // 只有裂缝的任务也要有对比基准，否则「比传统热补低多少」无从计算
+    schemes.push({
+      id: "S1", name: "传统热补（基准）", type: "repair" as const, cost: Math.round(areaM2 * 86),
+      serviceYears: 3, recommended: false,
+      carbon: { material: Math.round(areaM2 * 3.2), transport: Math.round(areaM2 * 0.7), machinery: Math.round(areaM2 * 2.1), other: Math.round(areaM2 * 0.3) },
+      totalCo2e: Math.round(areaM2 * 6.3),
+      note: "开槽清缝后热料回填，作为碳排基线用于对比。",
+    })
   }
+
   if (crackCount > 0) {
     schemes.push({
       id: "S2", name: "预防性灌缝", type: "maintenance" as const, cost: Math.round(areaM2 * 32),
@@ -463,15 +479,15 @@ router.get("/decision/data", (req, res) => {
       note: "材料用量低，服务期长，周期累计碳排最低。",
     })
   }
-  if (schemes.length === 0) {
-    schemes.push({
-      id: "S1", name: "常规巡检养护", type: "maintenance" as const, cost: Math.round(areaM2 * 26),
-      serviceYears: 3, recommended: true,
-      carbon: { material: Math.round(areaM2 * 1.0), transport: Math.round(areaM2 * 0.2), machinery: Math.round(areaM2 * 0.5), other: Math.round(areaM2 * 0.1) },
-      totalCo2e: Math.round(areaM2 * 1.8),
-      note: "暂无显著病害，建议定期巡检观察。",
-    })
-  }
+
+  // 第三条候选：按当前参数自由组合的封涂层养护，给决策者一个中间档
+  schemes.push({
+    id: "S3", name: "封涂层养护", type: "custom" as const, cost: Math.round(areaM2 * 48),
+    serviceYears: 4, recommended: false,
+    carbon: { material: Math.round(areaM2 * 1.8), transport: Math.round(areaM2 * 0.4), machinery: Math.round(areaM2 * 1.1), other: Math.round(areaM2 * 0.2) },
+    totalCo2e: Math.round(areaM2 * 3.5),
+    note: "按当前参数组合的中间方案，兼顾成本与服务期。",
+  })
   ok(res, {
     taskId: taskId || "",
     params: { area: areaM2, serviceYears: 5, transportDistance: 18, materialUsage: Math.round(areaM2 * 0.1 * 10) / 10, machineryHours: Math.round(areaM2 * 0.05 * 10) / 10, fuelConsumption: Math.round(areaM2 * 0.8) },

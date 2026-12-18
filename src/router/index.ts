@@ -16,6 +16,7 @@ const router = createRouter({
         { path: 'decision/:taskId', name: 'decision', component: () => import('@/views/decision/DecisionView.vue'), meta: { title: '低碳决策' } },
         { path: 'stats', name: 'stats', component: () => import('@/views/stats/StatsView.vue'), meta: { title: '统计看板' } },
         { path: 'reports', name: 'reports', component: () => import('@/views/reports/ReportsView.vue'), meta: { title: '报告中心' } },
+        { path: 'ai', name: 'ai', component: () => import('@/views/ai/AiView.vue'), meta: { title: '小路 · AI 养护助手' } },
         { path: 'settings', name: 'settings', component: () => import('@/views/settings/SettingsView.vue'), meta: { title: '系统设置', requiresAdmin: true } }
       ]
     },

@@ -91,6 +91,13 @@ export interface DetectionItem {
   pixelArea: number
   status: FlagStatus
   polygon: PolygonPoint[]
+  /** 完整轮廓：外轮廓 + 孔洞（环形掩膜必须靠孔洞才能正确渲染） */
+  polygons?: MaskPolygon[]
+}
+
+export interface MaskPolygon {
+  outer: PolygonPoint[]
+  holes: PolygonPoint[][]
 }
 
 export interface RecognitionResult {
@@ -267,6 +274,7 @@ export interface ModelVersion {
   latency: number
   createdAt: string
   status: 'active' | 'archived' | 'training'
+  perClass?: { code: string; name: string; mAp50: number }[]
 }
 
 export interface AuditLog {

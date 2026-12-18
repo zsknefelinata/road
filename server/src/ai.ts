@@ -1,6 +1,7 @@
 import { spawn } from "child_process"
 import path from "path"
 import fs from "fs"
+import { fileURLToPath } from "url"
 import type {
   DetectionItem,
   InferenceModel,
@@ -8,6 +9,11 @@ import type {
   PolygonPoint,
   RecognitionResult,
 } from "./types.js"
+
+/** 服务端源码目录（server/src）与项目根目录，避免依赖 process.cwd() */
+const SERVER_SRC_DIR = path.dirname(fileURLToPath(import.meta.url))
+const SERVER_ROOT = path.resolve(SERVER_SRC_DIR, "..")
+const PROJECT_ROOT = path.resolve(SERVER_ROOT, "..")
 
 const labels: Record<string, string> = {
   transverse: "横向裂缝",
@@ -56,15 +62,59 @@ function getModelWeightsDir(): string {
 }
 
 const MODEL_WEIGHT_PATHS: Record<InferenceModel, string> = {
-  "MDL-B0": path.join(process.cwd(), "server", "models", "best.pt"),
-  "MDL-B1": path.join(process.cwd(), "server", "models", "best.pt"),
-  "MDL-B2": path.join(process.cwd(), "server", "models", "best.pt"),
-  "MDL-B2v2": path.join(process.cwd(), "server", "models", "best.pt"),
-  "MDL-B3": path.join(process.cwd(), "server", "models", "best.pt"),
+  "MDL-B0": path.join(SERVER_ROOT, "models", "best.pt"),
+  "MDL-B1": path.join(SERVER_ROOT, "models", "best.pt"),
+  "MDL-B2": path.join(SERVER_ROOT, "models", "best.pt"),
+  "MDL-B2v2": path.join(SERVER_ROOT, "models", "best.pt"),
+  "MDL-B3": path.join(SERVER_ROOT, "models", "best.pt"),
 }
 
-/** 持久化的检测记录（按 taskId 分组，内存缓存） */
+/**
+ * 选择运行推理脚本的 Python 解释器。
+ * 系统 PATH 里的 python 通常没有装 ultralytics，必须优先使用项目内 .venv。
+ */
+function resolvePythonBin(): string {
+  const candidates = [
+    process.env.PYTHON_BIN,
+    path.join(PROJECT_ROOT, ".venv", "Scripts", "python.exe"),
+    path.join(PROJECT_ROOT, ".venv", "bin", "python"),
+  ].filter(Boolean) as string[]
+
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c
+  }
+  return process.platform === "win32" ? "python" : "python3"
+}
+
+/** 持久化的检测记录（按 taskId 分组）。落盘到 server/detections.json，
+ *  否则每次重启后端识别结果全丢，页面一打开就是"暂无结果"。 */
+const DETECTIONS_FILE = path.join(SERVER_ROOT, "detections.json")
 const persistentDetections: Map<string, PersistentDetection[]> = new Map()
+
+function persistDetections(): void {
+  try {
+    const plain: Record<string, PersistentDetection[]> = {}
+    for (const [taskId, list] of persistentDetections.entries()) plain[taskId] = list
+    fs.writeFileSync(DETECTIONS_FILE, JSON.stringify(plain), "utf-8")
+  } catch (error) {
+    console.error("[persist] 写检测结果失败:", error)
+  }
+}
+
+function restoreFromDisk(): void {
+  try {
+    if (!fs.existsSync(DETECTIONS_FILE)) return
+    const parsed = JSON.parse(fs.readFileSync(DETECTIONS_FILE, "utf-8")) as Record<string, PersistentDetection[]>
+    for (const [taskId, list] of Object.entries(parsed)) {
+      if (Array.isArray(list) && list.length) persistentDetections.set(taskId, list)
+    }
+    console.log(`[persist] 已恢复 ${persistentDetections.size} 个任务的识别结果`)
+  } catch (error) {
+    console.error("[persist] 读取检测结果失败:", error)
+  }
+}
+
+restoreFromDisk()
 
 /** 生成模拟检测数据（fallback） */
 function randomPolygon(): PolygonPoint[] {
@@ -104,11 +154,7 @@ async function runPythonInference(
   error?: string
 }> {
   return new Promise((resolve) => {
-    const scriptPath = path.resolve(
-      path.dirname(new URL(import.meta.url).pathname),
-      "..",
-      "inference.py"
-    )
+    const scriptPath = path.join(SERVER_ROOT, "inference.py")
     const args = [
       scriptPath,
       "--model",
@@ -122,12 +168,12 @@ async function runPythonInference(
       "--device",
       options.device ?? "cpu",
       "--imgsz",
-      String(options.imgsz ?? 1024),
+      String(options.imgsz ?? 640),
     ]
 
-    const pythonCmd = process.platform === "win32" ? "python" : "python3"
+    const pythonCmd = resolvePythonBin()
     const proc = spawn(pythonCmd, args, {
-      cwd: process.cwd(),
+      cwd: PROJECT_ROOT,
     })
 
     let stdout = ""
@@ -142,7 +188,7 @@ async function runPythonInference(
     })
 
     proc.on("close", (code) => {
-      if (code !== 0 || !stdout.trim()) {
+      if (code !== 0) {
         resolve({
           success: false,
           error: stderr.trim() || `Python process exited with code ${code}`,
@@ -150,7 +196,15 @@ async function runPythonInference(
         return
       }
       try {
-        const parsed = JSON.parse(stdout.trim())
+        // 第三方库（ultralytics 等）可能向 stdout 打印日志，
+        // 因此不能直接 JSON.parse 整个 stdout，只截取第一个 { 到最后一个 }。
+        const start = stdout.indexOf("{")
+        const end = stdout.lastIndexOf("}")
+        if (start === -1 || end <= start) {
+          resolve({ success: false, error: `No JSON payload in stdout: ${stdout.slice(0, 200)}` })
+          return
+        }
+        const parsed = JSON.parse(stdout.slice(start, end + 1))
         resolve({ success: true, data: parsed })
       } catch (e) {
         resolve({ success: false, error: `JSON parse error: ${stdout.slice(0, 200)}` })
@@ -175,7 +229,12 @@ function parseYoloResults(
 
   for (const imgResult of yoloResult.results || []) {
     for (const det of imgResult.detections || []) {
-      const mappedType = (TYPE_MAP[det.className] || det.className) as DetectionItem["type"]
+      // inference.py 同时给出 classCode（D00/D10/D20/D40）与 className（英文类型名）
+      const mappedType = (
+        TYPE_MAP[det.classCode] ||
+        TYPE_MAP[det.className] ||
+        det.className
+      ) as DetectionItem["type"]
       const id = `DET-${Date.now()}-${detections.length}`
 
       // 归一化多边形坐标
@@ -186,6 +245,19 @@ function parseYoloResults(
         y: Number((pt[1] / h).toFixed(4)),
       }))
 
+      // 完整轮廓（含孔洞）：坐标同样归一化到 0-1
+      const norm = (pts: number[][]): PolygonPoint[] =>
+        (pts || []).map((pt: number[]) => ({
+          x: Number((pt[0] / w).toFixed(4)),
+          y: Number((pt[1] / h).toFixed(4)),
+        }))
+      const polygons = Array.isArray(det.polygons) && det.polygons.length
+        ? det.polygons.map((c: any) => ({
+            outer: norm(c.outer),
+            holes: (c.holes || []).map((hh: number[][]) => norm(hh)),
+          }))
+        : undefined
+
       const item: DetectionItem = {
         id,
         imageIndex,
@@ -195,6 +267,7 @@ function parseYoloResults(
         pixelArea: det.pixelArea,
         status: "pending",
         polygon,
+        polygons,
       }
       detections.push(item)
 
@@ -210,9 +283,12 @@ function parseYoloResults(
     imageIndex++
   }
 
-  // 保存到内存缓存
-  const existing = persistentDetections.get(taskId) || []
-  persistentDetections.set(taskId, [...existing, ...persistentList])
+  // 保存到内存缓存。
+  // 一次推理会覆盖该任务目录下的全部图片，所以这里整体替换而不是追加：
+  // 否则每点一次「开始识别」/「重跑」，同一张图的检测结果就会被再堆一份，
+  // 界面上出现 4 份重叠轮廓、列表里出现重复行。
+  persistentDetections.set(taskId, persistentList)
+  persistDetections()
 
   return {
     detections,
@@ -253,7 +329,7 @@ export async function runRecognition(
 
   // 模式 2：本地 Python 推理
   const modelPath = MODEL_WEIGHT_PATHS[modelId]
-  const sourcePath = imageDir || path.join(process.cwd(), "uploads", taskId)
+  const sourcePath = imageDir || path.join(SERVER_ROOT, "uploads", taskId)
 
   if (
     modelPath &&
@@ -265,7 +341,7 @@ export async function runRecognition(
       conf: 0.25,
       iou: 0.7,
       device: device === "cpu" ? "cpu" : "0",
-      imgsz: 1024,
+      imgsz: Number(process.env.MODEL_IMGSZ || 640),
     })
 
     if (pyResult.success && pyResult.data) {
@@ -295,8 +371,9 @@ export async function runRecognition(
     ...det, bbox: undefined, modelId, taskId,
     imagePath: String(idx), createdAt: new Date().toISOString(),
   }))
-  const prev = persistentDetections.get(taskId) || []
-  persistentDetections.set(taskId, [...prev, ...fallPersist])
+  // 同样整体替换，避免重复累积
+  persistentDetections.set(taskId, fallPersist)
+  persistDetections()
 
   return {
     taskId,
@@ -314,10 +391,12 @@ export function getPersistentDetections(taskId: string): PersistentDetection[] {
 /** 删除任务的检测记录缓存 */
 export function clearPersistentDetections(taskId: string): void {
   persistentDetections.delete(taskId)
+  persistDetections()
 }
 
 export function restorePersistentDetections(taskId: string, dets: PersistentDetection[]): void {
   persistentDetections.set(taskId, dets)
+  persistDetections()
 }
 
 export function getAllPersistentDetections(): Map<string, PersistentDetection[]> {

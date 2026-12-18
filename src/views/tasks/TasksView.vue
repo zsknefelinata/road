@@ -247,15 +247,15 @@ onMounted(loadTasks)
       </div>
       <div class="panel-body upload-area">
         <div v-if="!uploadFiles.length" class="upload-drop" @dragover.prevent @drop.prevent="onDrop" @click="pickUpload">
-          <UploadCloud :size="30" color="#D97706" />
+          <UploadCloud :size="30" color="#F5A524" />
           <div class="upload-title">拖拽影像或压缩包到此处，或点击选择文件</div>
           <div class="upload-sub">上传完成后默认挂到最新任务，可一键开始识别</div>
         </div>
         <template v-else>
           <div class="upload-list">
             <div v-for="(file, index) in uploadFiles" :key="index" class="upload-item">
-              <ImagePlus v-if="file.status === 'done'" :size="16" color="#16A34A" />
-              <FileArchive v-else :size="16" color="#D97706" />
+              <ImagePlus v-if="file.status === 'done'" :size="16" color="#34D399" />
+              <FileArchive v-else :size="16" color="#F5A524" />
               <span class="upload-name">{{ file.name }}</span>
               <span class="upload-size">{{ file.size }}</span>
               <span v-if="file.status === 'error'" class="upload-fail">格式不支持</span>
@@ -303,7 +303,7 @@ onMounted(loadTasks)
         <el-table-column label="路段" min-width="210" show-overflow-tooltip>
           <template #default="{ row }">
             <div class="road-cell">
-              <MapPin :size="13" color="#6B7280" />
+              <MapPin :size="13" color="var(--text-sub)" />
               <div>
                 <div class="road-name">{{ row.road }}</div>
                 <div class="road-sub">{{ row.name }}</div>
@@ -434,9 +434,9 @@ onMounted(loadTasks)
 
 <style scoped>
 .upload-drop {
-  border: 1px dashed #D6B36B;
+  border: 1px dashed rgba(201, 164, 107, 0.45);
   border-radius: 8px;
-  background: #FFFDF7;
+  background: rgba(245, 165, 36, 0.07);
   min-height: 132px;
   display: flex;
   flex-direction: column;
@@ -449,19 +449,19 @@ onMounted(loadTasks)
 }
 
 .upload-drop:hover {
-  border-color: #D97706;
-  background: #FDF6E8;
+  border-color: #F5A524;
+  background: rgba(201, 164, 107, 0.09);
 }
 
 .upload-title {
   font-size: 14px;
   font-weight: 600;
-  color: #1F2937;
+  color: var(--text-main);
 }
 
 .upload-sub {
   font-size: 12px;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 .upload-list {
@@ -491,14 +491,14 @@ onMounted(loadTasks)
 }
 
 .upload-size {
-  color: #9CA3AF;
+  color: var(--text-weak);
   font-size: 12px;
   width: 70px;
   text-align: right;
 }
 
 .upload-fail {
-  color: #DC2626;
+  color: #FB7185;
   font-size: 12px;
 }
 
@@ -512,7 +512,7 @@ onMounted(loadTasks)
 
 .upload-total {
   margin-right: auto;
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 13px;
 }
 
@@ -523,7 +523,7 @@ onMounted(loadTasks)
 
 .select-count {
   font-size: 13px;
-  color: #2563EB;
+  color: #38BDF8;
   font-weight: 500;
 }
 
@@ -536,12 +536,12 @@ onMounted(loadTasks)
 
 .road-name {
   font-weight: 600;
-  color: #1F2937;
+  color: var(--text-main);
   line-height: 1.3;
 }
 
 .road-sub {
-  color: #9CA3AF;
+  color: var(--text-weak);
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
@@ -550,7 +550,7 @@ onMounted(loadTasks)
 }
 
 :deep(.failed-row) {
-  background: #FEF2F2;
+  background: rgba(200, 126, 140, 0.09);
 }
 
 .form-grid {
@@ -577,7 +577,7 @@ onMounted(loadTasks)
 }
 
 .detail-name {
-  color: #6B7280;
+  color: var(--text-sub);
   margin-top: 3px;
 }
 
@@ -592,7 +592,7 @@ onMounted(loadTasks)
   margin-top: 10px;
   padding: 8px 10px;
   border-radius: 6px;
-  background: #FFF7ED;
+  background: rgba(245, 165, 36, 0.07);
   color: #9A5B0B;
   font-size: 12px;
 }
@@ -604,7 +604,7 @@ onMounted(loadTasks)
 }
 
 .detail-section-title span {
-  color: #9CA3AF;
+  color: var(--text-weak);
   font-size: 12px;
   font-weight: 400;
   margin-left: 6px;
@@ -643,13 +643,13 @@ onMounted(loadTasks)
 }
 
 .thumb-more {
-  border: 1px dashed #C9CDD2;
+  border: 1px dashed #1C3A57;
   border-radius: 6px;
   aspect-ratio: 4 / 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 18px;
   font-weight: 600;
 }
@@ -664,7 +664,7 @@ onMounted(loadTasks)
 }
 
 .flow-desc {
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 12px;
   margin-top: 2px;
 }

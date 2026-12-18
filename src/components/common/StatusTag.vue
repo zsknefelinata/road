@@ -10,7 +10,7 @@ const props = withDefaults(defineProps<{ status: TaskStatus; label?: string; col
 
 const meta = computed(() => {
   if (props.label && props.color) return { label: props.label, color: props.color }
-  if (props.label) return { label: props.label, color: '#6B7280' }
+  if (props.label) return { label: props.label, color: '#8FA9C4' }
   return TASK_STATUS_META[props.status]
 })
 </script>

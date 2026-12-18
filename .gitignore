@@ -1,14 +1,32 @@
+# 依赖与构建产物
 node_modules
 dist
+dist_live
 *.local
 .DS_Store
 npm-debug.log*
 vite-dev.out.log
 vite-dev.err.log
-server/uploads/
+
+# Python 环境与缓存
+.venv
+__pycache__/
+*.pyc
+server/.ultralytics/
+training/.ultralytics/
+
+# 数据集（约 1.4 GB，不随仓库分发；用 training/scripts 重建或索取交付包）
+datasets/
+
+# 训练中间产物（保留 args.yaml / results.csv / *.png，其余权重、批次图与可视化不入库）
+training/artifacts/
+training/runs/*/weights/
+training/runs/*/eval/
+training/runs/*/val_batch*.jpg
+training/runs/*/train_batch*.jpg
+training/runs/*/labels.jpg
+training/viz/
 
 # 低碳决策后端运行期数据（删掉即恢复出厂：18 因子 / 4 方案）
 low-carbon/backend/server/data/
 low-carbon/backend/dist/
-
-
