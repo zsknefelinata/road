@@ -21,12 +21,21 @@ http.interceptors.response.use(
   }
 )
 
-async function get<T>(url: string, params?: Record<string, unknown>): Promise<T> {
-  return http.get(url, { params }) as unknown as Promise<T>
+async function get<T>(url: string, params?: Record<string, unknown>, timeout?: number): Promise<T> {
+  return http.get(url, { params, timeout }) as unknown as Promise<T>
 }
 
-async function post<T>(url: string, data?: unknown): Promise<T> {
-  return http.post(url, data) as unknown as Promise<T>
+async function post<T>(url: string, data?: unknown, timeout?: number): Promise<T> {
+  return http.post(url, data, { timeout }) as unknown as Promise<T>
 }
 
-export { get, post }
+/** 直接发二进制（录音文件），不做 JSON 序列化 */
+async function postRaw<T>(url: string, body: Blob, timeout?: number): Promise<T> {
+  return http.post(url, body, {
+    headers: { 'Content-Type': body.type || 'application/octet-stream' },
+    timeout,
+    transformRequest: [(data) => data]
+  }) as unknown as Promise<T>
+}
+
+export { get, post, postRaw }

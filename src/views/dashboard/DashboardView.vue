@@ -112,8 +112,8 @@ const risks = computed(() => {
   const result: { level: 'warning' | 'danger' | 'info'; text: string }[] = []
   const reviewing = tasks.value.filter((task) => task.status === 'reviewing').length
   const failed = tasks.value.filter((task) => task.status === 'failed').length
-  if (reviewing) result.push({ level: 'warning', text: `${reviewing} 个任务存在 AI 结果待人工复核，建议优先处理 S301 城区段专项巡检。` })
-  if (failed) result.push({ level: 'danger', text: `${failed} 个任务识别异常：X045 柳湾镇雨后巡检存在 3 张图片格式错误，请核查后重新上传。` })
+  if (reviewing) result.push({ level: 'warning', text: `${reviewing} 个任务存在 AI 结果待人工复核，建议优先处理 江门大道 蓬江段专项巡检。` })
+  if (failed) result.push({ level: 'danger', text: `${failed} 个任务识别异常：X545 赤坎镇雨后巡检存在 3 张图片格式错误，请核查后重新上传。` })
   result.push({ level: 'info', text: '部分影像无标定记录，量化结果仅输出像素量与相对等级，不可用于实物量结算。' })
   return result
 })

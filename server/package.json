@@ -1,25 +1,38 @@
-﻿{
-    "name":  "road-ai-maintenance-server",
-    "private":  true,
-    "version":  "1.0.0",
-    "type":  "module",
-    "scripts":  {
-                    "dev":  "tsx watch src/index.ts",
-                    "start":  "tsx src/index.ts",
-                    "build":  "tsc -p tsconfig.json",
-                    "type-check":  "tsc --noEmit -p tsconfig.json"
-                },
-    "dependencies":  {
-                         "cors":  "^2.8.5",
-                         "express":  "^4.21.2",
-                         "multer":  "^1.4.5-lts.1"
-                     },
-    "devDependencies":  {
-                            "@types/cors":  "^2.8.17",
-                            "@types/express":  "^4.17.21",
-                            "@types/node":  "^22.10.9",
-                            "tsx":  "^4.19.2",
-                            "typescript":  "~5.6.3",
-                            "@types/multer":  "^1.4.12"
-                        }
+{
+  "name": "road-ai-maintenance-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --test tests/*.test.ts",
+    "kb:lint": "tsx scripts/kb-lint.ts",
+    "kb:smoke": "tsx scripts/kb-smoke.ts",
+    "kb:list": "tsx scripts/kb-list.ts",
+    "kb:diag": "tsx scripts/kb-diag.ts",
+    "verify": "npm run type-check && npm run kb:lint && npm run test",
+    "kb:eval": "tsx scripts/kb-eval.ts",
+    "asr:score": "tsx scripts/asr-yue-score.ts",
+    "asr:terms": "tsx scripts/asr-export-terms.ts",
+    "kb:holdout": "tsx scripts/kb-holdout.ts",
+    "kb:grounded": "tsx scripts/kb-grounded-eval.ts",
+    "kb:calibrate": "tsx scripts/kb-grounded-calibrate.ts"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.10.9",
+    "tsx": "^4.19.2",
+    "typescript": "~5.6.3"
+  }
 }

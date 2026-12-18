@@ -41,14 +41,14 @@ export const diseaseDist: DiseaseDist[] = [
 ]
 
 export const routeDist: RouteDist[] = [
-  { road: 'S301 K12+000', county: '城关街道', count: 18, completed: 15 },
-  { road: 'X023 K5+200', county: '石桥镇', count: 14, completed: 9 },
-  { road: 'Y118 K8+300', county: '杨河乡', count: 12, completed: 8 },
-  { road: 'G205 K352+600', county: '北坡镇', count: 11, completed: 11 },
-  { road: 'S219 K77+100', county: '红岩镇', count: 9, completed: 6 },
-  { road: 'X045 K2+900', county: '柳湾镇', count: 7, completed: 5 },
-  { road: 'Y209 K15+600', county: '新店乡', count: 6, completed: 6 },
-  { road: 'G319 K108+200', county: '白水街道', count: 5, completed: 3 }
+  { road: '江门大道 K12+000', county: '环市街道', count: 18, completed: 15 },
+  { road: 'S270 K51+486', county: '棠下镇', count: 14, completed: 9 },
+  { road: 'Y161 K8+300', county: '圣堂镇', count: 12, completed: 8 },
+  { road: 'G325 K96+200', county: '沙坪街道', count: 11, completed: 11 },
+  { road: 'S364 K12+100', county: '会城街道', count: 9, completed: 6 },
+  { road: 'X545 K2+900', county: '赤坎镇', count: 7, completed: 5 },
+  { road: 'Y219 K15+600', county: '台城街道', count: 6, completed: 6 },
+  { road: 'G240 K8+600', county: '台城街道', count: 5, completed: 3 }
 ]
 
 export const trend: TrendPoint[] = [
@@ -77,20 +77,20 @@ export const dashboardChartsData: DashboardCharts = {
 }
 
 export const tasks: TaskItem[] = [
-  { id: 'RD-20260902-003', name: 'S301 城区段专项巡检', road: 'S301 K12+000-K12+800', roadLevel: '省道', county: '城关街道', imageCount: 24, diseaseCount: 14, status: 'reviewing', createdAt: _timeStr(_ago(360)), updatedAt: _timeStr(_ago(5)), equipment: '行车记录仪', note: '雨后补拍' },
-  { id: 'RD-20260902-002', name: 'X023 石桥段日常巡检', road: 'X023 K5+200-K6+000', roadLevel: '县道', county: '石桥镇', imageCount: 18, diseaseCount: 9, status: 'deciding', createdAt: _timeStr(_ago(400)), updatedAt: _timeStr(_ago(3)), equipment: '手机', note: '' },
-  { id: 'RD-20260902-001', name: 'Y118 杨河乡重点路段', road: 'Y118 K8+300-K9+100', roadLevel: '乡道', county: '杨河乡', imageCount: 15, diseaseCount: 11, status: 'recognizing', createdAt: _timeStr(_ago(430)), updatedAt: _timeStr(_ago(1)), equipment: '行车记录仪' },
-  { id: 'RD-20260901-005', name: 'G205 北坡镇夜间巡检', road: 'G205 K352+600-K353+200', roadLevel: '国道', county: '北坡镇', imageCount: 30, diseaseCount: 12, status: 'completed', createdAt: _timeStr(_ago(900)), updatedAt: _timeStr(_ago(20)), equipment: '手机' },
-  { id: 'RD-20260901-004', name: 'S219 红岩镇裂缝核查', road: 'S219 K77+100-K78+000', roadLevel: '省道', county: '红岩镇', imageCount: 22, diseaseCount: 8, status: 'completed', createdAt: _timeStr(_ago(1200)), updatedAt: _timeStr(_ago(800)), equipment: '行车记录仪' },
-  { id: 'RD-20260901-003', name: 'X045 柳湾镇雨后巡检', road: 'X045 K2+900-K3+500', roadLevel: '县道', county: '柳湾镇', imageCount: 20, diseaseCount: 7, status: 'failed', createdAt: _timeStr(_ago(1500)), updatedAt: _timeStr(_ago(1100)), equipment: '手机', note: '3 张图片格式异常' },
-  { id: 'RD-20260901-002', name: 'Y209 新店乡日常巡检', road: 'Y209 K15+600-K16+200', roadLevel: '乡道', county: '新店乡', imageCount: 16, diseaseCount: 5, status: 'completed', createdAt: _timeStr(_ago(1800)), updatedAt: _timeStr(_ago(1400)), equipment: '行车记录仪' },
-  { id: 'RD-20260901-001', name: 'G319 白水街道病害复核', road: 'G319 K108+200-K108+800', roadLevel: '国道', county: '白水街道', imageCount: 12, diseaseCount: 6, status: 'completed', createdAt: _timeStr(_ago(2000)), updatedAt: _timeStr(_ago(1600)), equipment: '手机' }
+  { id: 'RD-20260902-003', name: '江门大道 蓬江段专项巡检', road: '江门大道 K12+000-K12+800', roadLevel: '城市快速路', county: '环市街道', imageCount: 24, diseaseCount: 14, status: 'reviewing', createdAt: _timeStr(_ago(360)), updatedAt: _timeStr(_ago(5)), equipment: '行车记录仪', note: '雨后补拍' },
+  { id: 'RD-20260902-002', name: 'S270 棠下段路面改造巡检', road: 'S270 K51+486-K52+260', roadLevel: '省道', county: '棠下镇', imageCount: 18, diseaseCount: 9, status: 'deciding', createdAt: _timeStr(_ago(400)), updatedAt: _timeStr(_ago(3)), equipment: '手机', note: '' },
+  { id: 'RD-20260902-001', name: 'Y161 圣堂镇重点路段', road: 'Y161 K8+300-K9+100', roadLevel: '乡道', county: '圣堂镇', imageCount: 15, diseaseCount: 11, status: 'recognizing', createdAt: _timeStr(_ago(430)), updatedAt: _timeStr(_ago(1)), equipment: '行车记录仪' },
+  { id: 'RD-20260901-005', name: 'G325 沙坪段夜间巡检', road: 'G325 K96+200-K96+800', roadLevel: '国道', county: '沙坪街道', imageCount: 30, diseaseCount: 12, status: 'completed', createdAt: _timeStr(_ago(900)), updatedAt: _timeStr(_ago(20)), equipment: '手机' },
+  { id: 'RD-20260901-004', name: 'S364 会城段裂缝核查', road: 'S364 K12+100-K13+000', roadLevel: '省道', county: '会城街道', imageCount: 22, diseaseCount: 8, status: 'completed', createdAt: _timeStr(_ago(1200)), updatedAt: _timeStr(_ago(800)), equipment: '行车记录仪' },
+  { id: 'RD-20260901-003', name: 'X545 赤坎镇雨后巡检', road: 'X545 K2+900-K3+500', roadLevel: '县道', county: '赤坎镇', imageCount: 20, diseaseCount: 7, status: 'failed', createdAt: _timeStr(_ago(1500)), updatedAt: _timeStr(_ago(1100)), equipment: '手机', note: '3 张图片格式异常' },
+  { id: 'RD-20260901-002', name: 'Y219 台城街道日常巡检', road: 'Y219 K15+600-K16+200', roadLevel: '乡道', county: '台城街道', imageCount: 16, diseaseCount: 5, status: 'completed', createdAt: _timeStr(_ago(1800)), updatedAt: _timeStr(_ago(1400)), equipment: '行车记录仪' },
+  { id: 'RD-20260901-001', name: 'G240 台城段病害复核', road: 'G240 K8+600-K9+200', roadLevel: '国道', county: '台城街道', imageCount: 12, diseaseCount: 6, status: 'completed', createdAt: _timeStr(_ago(2000)), updatedAt: _timeStr(_ago(1600)), equipment: '手机' }
 ]
 
 export const recentTasks: TaskItem[] = tasks.slice(0, 6)
 
 export const taskFlows: TaskFlow[] = [
-  { time: _timeStr(_ago(320)), event: '创建任务', operator: '李工', description: '新建巡检任务 S301 城区段专项巡检' },
+  { time: _timeStr(_ago(320)), event: '创建任务', operator: '李工', description: '新建巡检任务 江门大道 蓬江段专项巡检' },
   { time: _timeStr(_ago(280)), event: '批量上传', operator: '李工', description: '上传 24 张影像，全部通过格式检查' },
   { time: _timeStr(_ago(240)), event: '启动识别', operator: '系统', description: '进入 YOLOv8-seg 实例分割流水线' },
   { time: _timeStr(_ago(180)), event: '识别完成', operator: '系统', description: '识别 14 处病害，平均置信度 0.91' },
@@ -195,13 +195,13 @@ export const statsData: StatsData = {
     { label: '识别中任务', count: 3, type: 'task' }
   ],
   rows: [
-    { road: 'S301 K12+000', county: '城关街道', diseaseCount: 18, avgGrade: '轻', schemeCount: 2, estimatedReduction: 0.86, reportStatus: '待生成' },
-    { road: 'X023 K5+200', county: '石桥镇', diseaseCount: 14, avgGrade: '中', schemeCount: 1, estimatedReduction: 0.72, reportStatus: '已生成' },
-    { road: 'Y118 K8+300', county: '杨河乡', diseaseCount: 12, avgGrade: '中', schemeCount: 1, estimatedReduction: 0.55, reportStatus: '待复核' },
-    { road: 'G205 K352+600', county: '北坡镇', diseaseCount: 11, avgGrade: '轻', schemeCount: 2, estimatedReduction: 0.93, reportStatus: '已生成' },
-    { road: 'S219 K77+100', county: '红岩镇', diseaseCount: 9, avgGrade: '轻', schemeCount: 1, estimatedReduction: 0.47, reportStatus: '已生成' },
-    { road: 'X045 K2+900', county: '柳湾镇', diseaseCount: 7, avgGrade: '重', schemeCount: 1, estimatedReduction: 0.0, reportStatus: '异常' },
-    { road: 'Y209 K15+600', county: '新店乡', diseaseCount: 6, avgGrade: '轻', schemeCount: 1, estimatedReduction: 0.31, reportStatus: '已生成' }
+    { road: '江门大道 K12+000', county: '环市街道', diseaseCount: 18, avgGrade: '轻', schemeCount: 2, estimatedReduction: 0.86, reportStatus: '待生成' },
+    { road: 'S270 K51+486', county: '棠下镇', diseaseCount: 14, avgGrade: '中', schemeCount: 1, estimatedReduction: 0.72, reportStatus: '已生成' },
+    { road: 'Y161 K8+300', county: '圣堂镇', diseaseCount: 12, avgGrade: '中', schemeCount: 1, estimatedReduction: 0.55, reportStatus: '待复核' },
+    { road: 'G325 K96+200', county: '沙坪街道', diseaseCount: 11, avgGrade: '轻', schemeCount: 2, estimatedReduction: 0.93, reportStatus: '已生成' },
+    { road: 'S364 K12+100', county: '会城街道', diseaseCount: 9, avgGrade: '轻', schemeCount: 1, estimatedReduction: 0.47, reportStatus: '已生成' },
+    { road: 'X545 K2+900', county: '赤坎镇', diseaseCount: 7, avgGrade: '重', schemeCount: 1, estimatedReduction: 0.0, reportStatus: '异常' },
+    { road: 'Y219 K15+600', county: '台城街道', diseaseCount: 6, avgGrade: '轻', schemeCount: 1, estimatedReduction: 0.31, reportStatus: '已生成' }
   ]
 }
 
@@ -219,8 +219,8 @@ export const reportQueue: ReportJob[] = [
 ]
 
 export const reportHistory: ReportHistory[] = [
-  { id: 'RPT-260901-004', name: 'G205 北坡镇低碳养护报告', scope: '单任务', taskId: 'RD-20260901-005', templateType: 'maintenance', creator: '李工', version: 'V1.2', createdAt: _timeStr(_ago(800)), size: '2.4 MB' },
-  { id: 'RPT-260901-003', name: 'S219 红岩镇巡检报告', scope: '单任务', taskId: 'RD-20260901-004', templateType: 'inspection', creator: '王工', version: 'V1.1', createdAt: _timeStr(_ago(850)), size: '3.1 MB' },
+  { id: 'RPT-260901-004', name: 'G325 沙坪段低碳养护报告', scope: '单任务', taskId: 'RD-20260901-005', templateType: 'maintenance', creator: '李工', version: 'V1.2', createdAt: _timeStr(_ago(800)), size: '2.4 MB' },
+  { id: 'RPT-260901-003', name: 'S364 会城段巡检报告', scope: '单任务', taskId: 'RD-20260901-004', templateType: 'inspection', creator: '王工', version: 'V1.1', createdAt: _timeStr(_ago(850)), size: '3.1 MB' },
   { id: 'RPT-260831-002', name: '项目月度总结（8月）', scope: '全项目', templateType: 'summary', creator: '李工', version: 'V1.0', createdAt: _timeStr(_ago(2000)), size: '1.8 MB' },
   { id: 'RPT-260828-001', name: 'X045 异常任务核查说明', scope: '单任务', taskId: 'RD-20260901-003', templateType: 'inspection', creator: '张工', version: 'V1.0', createdAt: _timeStr(_ago(6000)), size: '0.7 MB' }
 ]
@@ -251,7 +251,7 @@ export const auditLogs: AuditLog[] = [
   { id: 'AUD-001', time: _secStr(_ago(10)), module: '量化评估', action: '人工修正', target: 'DIM-002', operator: '王工', detail: '将坑槽面积由 0.24 平方米修正为 0.26 平方米' },
   { id: 'AUD-002', time: _secStr(_ago(15)), module: '智能识别', action: '标记误检', target: 'DET-008', operator: '王工', detail: '低置信度坑槽候选标记为误检' },
   { id: 'AUD-003', time: _secStr(_ago(120)), module: '任务管理', action: '启动识别', target: 'RD-20260902-003', operator: '李工', detail: '24 张影像进入识别流水线' },
-  { id: 'AUD-004', time: _secStr(_ago(900)), module: '报告中心', action: '生成报告', target: 'RPT-260901-004', operator: '李工', detail: '生成 G205 北坡镇低碳养护报告' },
+  { id: 'AUD-004', time: _secStr(_ago(900)), module: '报告中心', action: '生成报告', target: 'RPT-260901-004', operator: '李工', detail: '生成 G325 沙坪段低碳养护报告' },
   { id: 'AUD-005', time: _secStr(_ago(1300)), module: '任务管理', action: '标记异常', target: 'RD-20260901-003', operator: '张工', detail: '3 张图片格式异常，任务标记失败' },
   { id: 'AUD-006', time: _secStr(_ago(3000)), module: '报告中心', action: '生成报告', target: 'RPT-260831-002', operator: '李工', detail: '生成项目月度总结报告' }
 ]

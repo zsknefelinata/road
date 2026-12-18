@@ -151,7 +151,7 @@ const pendingOption = computed<EChartsOption>(() => {
   }
 })
 
-const countyOptions = ['城关街道', '石桥镇', '杨河乡', '北坡镇', '红岩镇', '柳湾镇', '新店乡', '白水街道']
+const countyOptions = ['环市街道', '棠下镇', '沙坪街道', '会城街道', '台城街道', '赤坎镇', '圣堂镇', '外海街道']
 const roadLevelOptions = ['国道', '省道', '县道', '乡道']
 
 const loadData = async () => {
